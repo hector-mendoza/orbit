@@ -2,10 +2,10 @@
   "name": "Moony",
   "body": {
     "primary": {
-      "type": "mickey",
-      "width": 210,
-      "height": 200,
-      "depth": 150,
+      "type": "sphere",
+      "width": 220,
+      "height": 220,
+      "depth": 200,
       "roundness": 1
     },
     "nodes": [
@@ -14,25 +14,25 @@
         "followsHead": false,
         "surface": {
           "type": "sphere",
-          "width": 64,
-          "height": 64,
-          "depth": 40,
+          "width": 70,
+          "height": 70,
+          "depth": 44,
           "roundness": 1
         },
-        "position": [118, 18, -36],
-        "rotation": [8, -20, 12]
+        "position": [122, 8, -40],
+        "rotation": [10, -18, 8]
       },
       {
         "color": "#d8c49a",
         "followsHead": false,
         "surface": {
           "type": "sphere",
-          "width": 28,
-          "height": 28,
+          "width": 30,
+          "height": 30,
           "depth": 20,
           "roundness": 1
         },
-        "position": [148, 42, -48],
+        "position": [152, 36, -52],
         "rotation": [0, 0, 0]
       }
     ]
