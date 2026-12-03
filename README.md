@@ -49,10 +49,29 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa).
+- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — see [Looks](#looks).
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
+
+## Looks
+
+Six Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa.
+
+<div align="center">
+
+![Orbit looks — Moony, Loaf, Boo, Ink, Jelly, Spark](docs/orbit-looks-bento.png)
+
+</div>
+
+| Name | Id | Notes |
+| ---- | -- | ----- |
+| Moony | `planet` | Blue sphere |
+| Loaf | `cat` | Orange loaf / ears |
+| Boo | `ghost` | Soft square ghost |
+| Ink | `bloub` | Dark ink blot |
+| Jelly | `gloop` | Pink gel |
+| Spark | `spark` | Starburst |
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
