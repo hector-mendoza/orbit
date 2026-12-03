@@ -559,7 +559,10 @@ pub fn run() {
                 #[cfg(target_os = "macos")]
                 let _ = w.set_visible_on_all_workspaces(true);
                 // Ensure the webview clear color is fully transparent (not opaque black).
-                let _ = w.as_ref().window().set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+                let _ = w
+                    .as_ref()
+                    .window()
+                    .set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
 
                 // Park it in the top-right of the current monitor. Computed at runtime so
                 // it lands correctly on any display size, rather than hardcoded coordinates.
