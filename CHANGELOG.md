@@ -4,6 +4,8 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-03
+
 ### Changed
 
 - **Compact size** remounts the Avatar Lab pet at ~100px (not just a smaller HUD/window).
