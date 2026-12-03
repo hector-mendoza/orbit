@@ -91,7 +91,8 @@ html.compact {
   display: grid;
   place-items: center;
   pointer-events: none;
-  z-index: 1;
+  /* Above confetti: WKWebView paints <canvas> opaque black in transparent windows. */
+  z-index: 2;
   transition: width 220ms ease, height 220ms ease;
 }
 
@@ -104,7 +105,7 @@ html.compact {
 
 #avatar-host svg {
   overflow: visible;
-  filter: drop-shadow(0 6px 10px rgba(18, 16, 22, 0.28));
+  /* No CSS filter: WKWebView + transparent windows paints filtered layers as opaque black. */
 }
 
 #confetti {
@@ -114,7 +115,13 @@ html.compact {
   height: var(--creature-h);
   image-rendering: pixelated;
   pointer-events: none;
-  z-index: 2;
+  background: transparent;
+  /* Keep under the SVG avatar; hide when idle so WKWebView can't black-out the pet. */
+  z-index: 1;
+}
+
+#confetti[hidden] {
+  display: none;
 }
 
 #hud {

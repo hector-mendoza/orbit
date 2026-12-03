@@ -26,16 +26,33 @@ import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 const host = document.getElementById("avatar-host");
 const hud = document.getElementById("hud");
 const hudState = document.getElementById("state");
-const confettiView = document.getElementById("confetti");
+const creature = document.getElementById("creature");
 const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
 const cssW = GRID_W * SCALE;
 const cssH = GRID_H * SCALE;
-confettiView.style.width = `${cssW}px`;
-confettiView.style.height = `${cssH}px`;
-confettiView.width = cssW * dpr;
-confettiView.height = cssH * dpr;
-const cctx = confettiView.getContext("2d");
-cctx.imageSmoothingEnabled = false;
+
+/** Lazily create the confetti canvas only while particles exist (macOS WKWebView). */
+let confettiView = null;
+let cctx = null;
+function ensureConfettiCanvas() {
+  if (confettiView) return;
+  confettiView = document.createElement("canvas");
+  confettiView.id = "confetti";
+  confettiView.setAttribute("aria-hidden", "true");
+  confettiView.width = cssW * dpr;
+  confettiView.height = cssH * dpr;
+  confettiView.style.width = `${cssW}px`;
+  confettiView.style.height = `${cssH}px`;
+  creature.appendChild(confettiView);
+  cctx = confettiView.getContext("2d", { alpha: true });
+  if (cctx) cctx.imageSmoothingEnabled = false;
+}
+function tearDownConfettiCanvas() {
+  if (!confettiView) return;
+  confettiView.remove();
+  confettiView = null;
+  cctx = null;
+}
 
 // ------------------------------------------------------------------ skin state
 
@@ -54,6 +71,44 @@ async function loadCharacter(name) {
   return character;
 }
 
+function reportUiDebug(extra = {}) {
+  const svg = host?.querySelector("svg");
+  const box = svg?.getBoundingClientRect();
+  const payload = {
+    ts: new Date().toISOString(),
+    skin: skinName,
+    state: currentState,
+    hostChildren: host?.childElementCount ?? -1,
+    hasSvg: !!svg,
+    svgSize: box ? { w: box.width, h: box.height } : null,
+    confettiMounted: !!confettiView,
+    ...extra,
+  };
+  try {
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke("write_ui_debug", { payload });
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  console.info("orbit-ui-debug", payload);
+}
+
+function mountFallbackPet(reason) {
+  host.replaceChildren();
+  const wrap = document.createElement("div");
+  wrap.className = "orbit-avatar orbit-fallback";
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", skinLabel(skinName));
+  wrap.innerHTML = `<svg viewBox="-120 -120 240 240" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" aria-hidden="true">
+    <circle cx="0" cy="0" r="100" fill="#3f5f8f" stroke="#2a4064" stroke-width="3"/>
+    <ellipse cx="-28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
+    <ellipse cx="28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
+  </svg>`;
+  host.appendChild(wrap);
+  reportUiDebug({ fallback: true, reason: String(reason) });
+}
+
 function mountAvatar(character, state) {
   if (avatar) {
     avatar.destroy();
@@ -68,14 +123,21 @@ function mountAvatar(character, state) {
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
+  reportUiDebug({ mounted: true, hasAvatarApi: !!avatar });
 }
 
 async function setSkin(name) {
   if (!SKINS[name]) return;
   if (name === skinName && avatar) return;
   skinName = name;
-  const character = await loadCharacter(skinName);
-  mountAvatar(character, currentState);
+  try {
+    const character = await loadCharacter(skinName);
+    mountAvatar(character, currentState);
+  } catch (err) {
+    console.error("setSkin failed", err);
+    mountFallbackPet(err?.message || err);
+    flashHud("skin error");
+  }
 }
 
 // ------------------------------------------------------------------ main frame
@@ -99,11 +161,18 @@ function render(now) {
     syncHud();
   }
 
-  cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
-  cctx.clearRect(0, 0, GRID_W, GRID_H);
   stepConfetti(particles, dt);
-  drawConfetti(cctx, particles);
-  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (particles.length) {
+    ensureConfettiCanvas();
+    if (cctx) {
+      cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
+      cctx.clearRect(0, 0, GRID_W, GRID_H);
+      drawConfetti(cctx, particles);
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+  } else {
+    tearDownConfettiCanvas();
+  }
 
   requestAnimationFrame(render);
 }
@@ -245,9 +314,15 @@ if (!tauri) {
 applyState("idle");
 
 avatarReady = (async () => {
-  const character = await loadCharacter(skinName);
-  mountAvatar(character, currentState);
-  syncHud();
+  try {
+    const character = await loadCharacter(skinName);
+    mountAvatar(character, currentState);
+    syncHud();
+  } catch (err) {
+    console.error("avatar mount failed", err);
+    mountFallbackPet(err?.message || err);
+    flashHud("skin error");
+  }
 })();
 
 if (tauri) {
