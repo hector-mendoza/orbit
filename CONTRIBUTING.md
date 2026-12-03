@@ -27,7 +27,6 @@ npm run preview     # serves src/ on :4317
 
 - `?state=waiting` — pin a state instead of cycling
 - `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`, `wisp`)
-- `?tokens=25000000` — pin a token count, to check growth scaling
 
 Move the pointer over the preview: every skin follows it (`followPointer`).
 
@@ -58,8 +57,8 @@ A skin is one `.avatar.json` character plus three registrations:
 2. an entry in `SKINS` / `SKIN_ORDER` in `src/skins.js`
 3. the `SKINS` array in `src-tauri/src/lib.rs` (tray menu)
 
-Everything else — status polling, growth scaling, confetti, glow, click/drag, pointer gaze —
-you get for free from `orb.js`.
+Everything else — status polling, confetti, glow, click/drag, pointer gaze — you get for free
+from `orb.js`.
 
 Validate the character before committing:
 
@@ -72,7 +71,7 @@ console.log(validateCharacter(JSON.parse(readFileSync('src/characters/YOUR.avata
 ```
 
 You can draft shapes in the [Avatar Lab Studio](https://avatars.bible-strong.app/) and export,
-or hand-write JSON. Prefer silhouettes that stay readable under ~34% growth scale.
+or hand-write JSON. Prefer silhouettes that stay clear at the default desktop size.
 
 ### What makes a good skin
 

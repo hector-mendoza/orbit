@@ -1,7 +1,7 @@
 /* Shared constants for the orb window. */
 
-export const GRID_W = 88;
-export const GRID_H = 64;
+export const GRID_W = 110;
+export const GRID_H = 100;
 export const SCALE = 2; // logical pixel -> CSS px (confetti canvas)
 
 export const POLL_MS = 700;
@@ -17,51 +17,15 @@ export const AVATAR_STATE = {
   idle: "sleeping",
 };
 
+// Glow stays muted: soft tint + low strength so the SVG character stays the focus.
 export const STATES = {
-  working: { glow: "#7aa2f7", strength: 0.45 },
-  waiting: { glow: "#f0a63c", strength: 0.9 },
-  done: { glow: "#5ed69a", strength: 0.85 },
-  idle: { glow: "#8b8b96", strength: 0.2 },
+  working: { glow: "#a7b4c8", strength: 0.22 },
+  waiting: { glow: "#c9b89a", strength: 0.24 },
+  done: { glow: "#a8b8ae", strength: 0.22 },
+  idle: { glow: "#9a98a0", strength: 0.1 },
 };
-
-// ------------------------------------------------------------------- growth
-//
-// The creature grows with tokens spent. Growth is logarithmic: linear scaling would
-// leave it microscopic for a whole day and then peg at maximum forever after.
-//
-// "total"   — lifetime tokens across every session (a pet that grows as you use it)
-// "session" — resets each session, so it grows as the current session gets expensive
-export const GROWTH_SOURCE = "total";
-
-export const GROWTH_RANGE = {
-  total: { min: 50_000, max: 100_000_000 },
-  session: { min: 10_000, max: 2_000_000 },
-};
-
-export const SIZE_MIN = 0.34;
-
-/** tokens -> 0..1 */
-export function growthFromTokens(tokens) {
-  const { min, max } = GROWTH_RANGE[GROWTH_SOURCE] ?? GROWTH_RANGE.total;
-  if (!tokens || tokens <= min) return 0;
-  const t = Math.log(tokens / min) / Math.log(max / min);
-  return Math.max(0, Math.min(1, t));
-}
-
-/** 0..1 -> body scale multiplier */
-export function scaleFromGrowth(g) {
-  return SIZE_MIN + (1 - SIZE_MIN) * g;
-}
-
-/** 1234567 -> "1.2M", for the readout. */
-export function formatTokens(n) {
-  if (!n) return "0";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n < 10_000_000 ? 1 : 0)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(n < 10_000 ? 1 : 0)}k`;
-  return String(n);
-}
 
 export const DEFAULT_SKIN = "planet";
 
-/** Base SVG size passed to createAvatar; CSS growth scales the host around it. */
-export const AVATAR_SIZE = 112;
+/** SVG size passed to createAvatar. */
+export const AVATAR_SIZE = 168;

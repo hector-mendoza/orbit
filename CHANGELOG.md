@@ -11,6 +11,8 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
   distinctive silhouettes (Orbital, Loaf, Shade, Inkcloud, Slime, Flare, Ember). Heads follow
   the pointer. Orbit states map onto the shared catalogue (`working` / `waiting` / `happy` /
   `sleeping`).
+- **Larger avatar**, muted glow, and no token-based growth. HUD only shows **working** while
+  an agent is working (no project name / token readout).
 
 ## [0.2.0] - 2026-11-22
 

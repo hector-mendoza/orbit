@@ -1,8 +1,8 @@
 /* Orbit — desktop pet for Claude Code and Cursor agent status.
  *
  * Renders Bible Strong Avatar Lab characters (SVG) that follow the pointer.
- * Status I/O, growth, confetti and window chrome stay here; the creature itself
- * comes from a skin's .avatar.json via @bible-strong/avatar-web.
+ * Status I/O, confetti and window chrome stay here; the creature itself comes
+ * from a skin's .avatar.json via @bible-strong/avatar-web.
  */
 
 import { createAvatar } from "./vendor/avatar-web.js";
@@ -10,7 +10,6 @@ import {
   AVATAR_SIZE,
   AVATAR_STATE,
   DEFAULT_SKIN,
-  GROWTH_SOURCE,
   GRID_H,
   GRID_W,
   IDLE_AFTER_MS,
@@ -18,9 +17,6 @@ import {
   SCALE,
   STATES,
   VALID_STATES,
-  formatTokens,
-  growthFromTokens,
-  scaleFromGrowth,
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS } from "./skins.js";
@@ -28,6 +24,8 @@ import { SKIN_ORDER, SKINS } from "./skins.js";
 // ---------------------------------------------------------------- canvas setup
 
 const host = document.getElementById("avatar-host");
+const hud = document.getElementById("hud");
+const hudState = document.getElementById("state");
 const confettiView = document.getElementById("confetti");
 const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
 const cssW = GRID_W * SCALE;
@@ -84,26 +82,22 @@ async function setSkin(name) {
 
 const particles = [];
 
-let targetScale = scaleFromGrowth(0);
-let currentScale = targetScale;
-
 let currentState = "idle";
 let lastFrame = performance.now();
+let hudFlashUntil = 0;
 
 function poke() {
   avatar?.poke("bounce");
-}
-
-function applyGrowthScale() {
-  host.style.setProperty("--growth", String(currentScale));
 }
 
 function render(now) {
   const dt = Math.min(64, now - lastFrame);
   lastFrame = now;
 
-  currentScale += (targetScale - currentScale) * (1 - Math.exp(-dt / 500));
-  applyGrowthScale();
+  if (hudFlashUntil && now >= hudFlashUntil) {
+    hudFlashUntil = 0;
+    syncHud();
+  }
 
   cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
   cctx.clearRect(0, 0, GRID_W, GRID_H);
@@ -117,30 +111,40 @@ function render(now) {
 // ------------------------------------------------------------------- status IO
 
 const root = document.documentElement;
-const hudProject = document.getElementById("project");
-const hudState = document.getElementById("state");
-const hudTokens = document.getElementById("tokens");
 
 let newestTs = 0;
 let lastEventKey = "";
 
-function applyState(state, project, source) {
-  if (state !== currentState) {
-    currentState = state;
-    const cfg = STATES[state];
-    root.style.setProperty("--glow-color", cfg.glow);
-    root.style.setProperty("--glow-strength", String(cfg.strength));
-    avatar?.setState(AVATAR_STATE[state] ?? "idle");
+/** HUD only labels an active working session — no project name, no token count. */
+function syncHud(flashText) {
+  if (flashText) {
+    hud.hidden = false;
+    hudState.textContent = flashText;
+    return;
   }
-  hudProject.textContent = project || "no session";
-  const src = source && source !== "claude-code" ? ` · ${source}` : "";
-  hudState.textContent = state + src;
+  if (currentState === "working") {
+    hud.hidden = false;
+    hudState.textContent = "working";
+    return;
+  }
+  hud.hidden = true;
+  hudState.textContent = "";
 }
 
-function applyTokens(tokens) {
-  const n = Number(tokens) || 0;
-  targetScale = scaleFromGrowth(growthFromTokens(n));
-  hudTokens.textContent = formatTokens(n);
+function applyState(state) {
+  const next = VALID_STATES.has(state) ? state : "idle";
+  const changed = next !== currentState;
+  currentState = next;
+  const cfg = STATES[currentState] ?? STATES.idle;
+  root.style.setProperty("--glow-color", cfg.glow);
+  root.style.setProperty("--glow-strength", String(cfg.strength));
+  if (changed) avatar?.setState(AVATAR_STATE[currentState] ?? "idle");
+  if (!hudFlashUntil || performance.now() >= hudFlashUntil) syncHud();
+}
+
+function flashHud(text, ms = 1600) {
+  hudFlashUntil = performance.now() + ms;
+  syncHud(text);
 }
 
 function ingest(payload) {
@@ -148,8 +152,7 @@ function ingest(payload) {
   const state = raw && raw.state;
 
   if (!raw || !VALID_STATES.has(state)) {
-    applyState("idle", null, null);
-    applyTokens(0);
+    applyState("idle");
     return;
   }
 
@@ -167,8 +170,7 @@ function ingest(payload) {
         : Infinity;
 
   if (ageMs > IDLE_AFTER_MS) {
-    applyState("idle", raw.project, raw.source);
-    applyTokens(GROWTH_SOURCE === "session" ? raw.tokens : raw.tokens_total);
+    applyState("idle");
     return;
   }
 
@@ -179,8 +181,7 @@ function ingest(payload) {
   }
   lastEventKey = key;
 
-  applyState(state, raw.project, raw.source);
-  applyTokens(GROWTH_SOURCE === "session" ? raw.tokens : raw.tokens_total);
+  applyState(state);
 }
 
 // ------------------------------------------------------------------- wiring up
@@ -192,7 +193,7 @@ async function poll() {
     ingest(await tauri.core.invoke("read_status"));
   } catch (err) {
     console.error("read_status failed", err);
-    applyState("idle", null, null);
+    applyState("idle");
   }
 }
 
@@ -241,10 +242,12 @@ if (!tauri) {
   if (pinnedSkin && SKINS[pinnedSkin]) skinName = pinnedSkin;
 }
 
+applyState("idle");
+
 avatarReady = (async () => {
   const character = await loadCharacter(skinName);
   mountAvatar(character, currentState);
-  applyGrowthScale();
+  syncHud();
 })();
 
 if (tauri) {
@@ -263,10 +266,10 @@ if (tauri) {
     poke();
     try {
       const opened = await tauri.core.invoke("open_project");
-      hudState.textContent = `opening ${opened}`;
+      flashHud(`opening ${opened}`);
     } catch (err) {
       console.error("open_project failed", err);
-      hudState.textContent = "no project";
+      flashHud("no project");
     }
   });
 
@@ -292,7 +295,6 @@ if (tauri) {
   wirePointer(poke);
 
   const pinned = previewParams.get("state");
-  const fakeTokens = Number(previewParams.get("tokens")) || 0;
   const fake = (s, i) =>
     ingest({
       status: {
@@ -300,8 +302,6 @@ if (tauri) {
         project: "orbit",
         timestamp: new Date().toISOString(),
         session_id: `demo-${i}`,
-        tokens: fakeTokens,
-        tokens_total: fakeTokens,
       },
     });
 
