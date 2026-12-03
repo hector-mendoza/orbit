@@ -1,0 +1,48 @@
+# Orbit — agent guidance
+
+Desktop pet (Tauri 2 + static JS) that mirrors Claude Code / Cursor hook status from
+`~/.claude-orb/`. Keep changes small, local, and verifiable.
+
+## Commands
+
+```bash
+npm install
+npm run preview          # http://localhost:4317 — browser loop for UI
+npm run gallery          # same server; open /gallery.html
+npm run vendor:avatar    # rebuild src/vendor/avatar-web.js after package bumps
+npm run test:status      # python status-writer tests
+npm run check:js         # node --check on src/*.js and scripts/*.mjs
+npm run lint:rust        # fmt + clippy -D warnings
+npm run install-hooks    # Claude Code + Cursor hooks
+npm run dev / build      # Tauri
+```
+
+## Architecture
+
+| Layer | Path | Role |
+| ----- | ---- | ---- |
+| Renderer | `src/` | Transparent orb UI (`orb.js`, `dock.js`, skins, vendor avatar) |
+| Characters | `src/characters/*.avatar.json` | Avatar Lab procedural skins |
+| Native shell | `src-tauri/` | Tray, config, status merge, window chrome |
+| Hooks | `scripts/update-status.sh`, `orbit_status_writer.py`, `install.sh` | Write `~/.claude-orb/sources/<source>.json` |
+
+Status merge picks the freshest `timestamp` across sources + legacy `status.json`.
+States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_STATE` in
+`src/config.js`.
+
+## Conventions
+
+- Prefer `npm run preview` before `npm run dev` for visual work.
+- Skins: `.avatar.json` + `src/skins.js` + tray `SKINS` in `src-tauri/src/lib.rs`.
+- After bumping `@bible-strong/avatar-web`, run `npm run vendor:avatar` and commit the
+  vendor file; CI diffs it.
+- Hook scripts must exit `0` on every path and write atomically.
+- Do not reintroduce token growth, project HUD clutter, or hide-project toggles.
+- Version stays aligned in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`.
+
+## PR expectations
+
+- Say what you ran (`preview` / `dev` / tests) and check all four states for UI changes.
+- Skin PRs: validate with `@bible-strong/avatar-core`, attach a screenshot, confirm
+  default + compact sizes and pointer follow.
+- Match surrounding style; comment *why*, not what.

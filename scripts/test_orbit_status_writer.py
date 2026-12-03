@@ -2,7 +2,6 @@
 """Tests for orbit_status_writer — run with: python3 scripts/test_orbit_status_writer.py"""
 
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,14 +21,14 @@ class OrbitStatusWriterTests(unittest.TestCase):
             "cwd": "/home/dev/myapp",
             "transcript_path": None,
         }
-        with tempfile.TemporaryDirectory() as tmp:
-            orb = Path(tmp)
-            rec = osw.build_record("working", "claude-code", payload, orb)
-            self.assertEqual(rec["state"], "working")
-            self.assertEqual(rec["source"], "claude-code")
-            self.assertEqual(rec["session_id"], "abc")
-            self.assertEqual(rec["project"], "myapp")
-            self.assertEqual(rec["cwd"], "/home/dev/myapp")
+        rec = osw.build_record("working", "claude-code", payload)
+        self.assertEqual(rec["state"], "working")
+        self.assertEqual(rec["source"], "claude-code")
+        self.assertEqual(rec["session_id"], "abc")
+        self.assertEqual(rec["project"], "myapp")
+        self.assertEqual(rec["cwd"], "/home/dev/myapp")
+        self.assertNotIn("tokens", rec)
+        self.assertNotIn("tokens_total", rec)
 
     def test_cursor_payload(self) -> None:
         payload = {
@@ -38,12 +37,10 @@ class OrbitStatusWriterTests(unittest.TestCase):
             "hook_event_name": "beforeSubmitPrompt",
             "transcript_path": None,
         }
-        with tempfile.TemporaryDirectory() as tmp:
-            orb = Path(tmp)
-            rec = osw.build_record("working", "cursor", payload, orb)
-            self.assertEqual(rec["source"], "cursor")
-            self.assertEqual(rec["session_id"], "conv-1")
-            self.assertEqual(rec["project"], "orbit")
+        rec = osw.build_record("working", "cursor", payload)
+        self.assertEqual(rec["source"], "cursor")
+        self.assertEqual(rec["session_id"], "conv-1")
+        self.assertEqual(rec["project"], "orbit")
 
     def test_writes_per_source_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -56,29 +53,12 @@ class OrbitStatusWriterTests(unittest.TestCase):
             data = json.loads(src.read_text())
             self.assertEqual(data["state"], "done")
 
-    def test_token_tail_from_transcript(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            orb = Path(tmp)
-            transcript = orb / "t.jsonl"
-            line = json.dumps(
-                {
-                    "message": {
-                        "usage": {
-                            "input_tokens": 10,
-                            "output_tokens": 5,
-                        }
-                    }
-                }
-            )
-            transcript.write_text(line + "\n")
-            payload = {
-                "session_id": "s1",
-                "cwd": tmp,
-                "transcript_path": str(transcript),
-            }
-            rec = osw.build_record("working", "claude-code", payload, orb)
-            self.assertEqual(rec["tokens"], 15)
-            self.assertEqual(rec["tokens_total"], 15)
+    def test_invalid_state_coerced_to_working(self) -> None:
+        payload = {"session_id": "s1", "cwd": "/tmp/demo"}
+        rec = osw.build_record("unknown-state", "claude-code", payload)
+        self.assertEqual(rec["state"], "working")
+        self.assertEqual(rec["session_id"], "s1")
+        self.assertEqual(rec["project"], "demo")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Contributing to Orbit
 
-Thanks for taking a look. This is a small project — issues and PRs are welcome, and adding
-a new creature is genuinely easy.
+Thanks for taking a look. Issues and PRs are welcome — adding a new creature is
+straightforward.
 
 ## Getting set up
 
@@ -13,8 +13,9 @@ npm run test:status     # status writer unit tests
 npm run dev
 ```
 
-You need Node 18+, a Rust toolchain, and macOS for the full experience. See the
-[README](README.md#requirements).
+You need Node 18+, a Rust toolchain, and the platform
+[Tauri prerequisites](https://tauri.app/start/prerequisites/). See
+[Install](README.md#install) and [Build from source](README.md#build-from-source).
 
 ## The fast feedback loop
 
@@ -23,6 +24,7 @@ browser, and that's where most work should happen:
 
 ```bash
 npm run preview     # serves src/ on :4317
+npm run gallery     # same server; open http://localhost:4317/gallery.html
 ```
 
 - `?state=waiting` — pin a state instead of cycling
@@ -77,10 +79,10 @@ or hand-write JSON. Prefer silhouettes that stay clear at the default desktop si
 
 - **A silhouette you can name without colour.** Ears, a moon, a drip, a trail — something that
   still reads when the state glow is grey.
-- **It has to survive being small.** Growth scales the host down to ~34% via CSS.
+- **It has to survive being small.** Check both default and compact window sizes.
 - **Keep resting geometry inside about ±130** of the Avatar Lab view box (−150…150), so clips
   that stretch and hop do not clip badly in the small window.
-- **Don't feel generic.** Distinct palette, outline, and parts — avoid a lone tinted sphere.
+- **Stay distinctive.** Clear palette, outline, and parts — avoid a lone tinted sphere.
 
 ## Avatar runtime
 
@@ -110,8 +112,7 @@ echo '{"session_id":"t1","cwd":"'"$PWD"'","transcript_path":"/path/to/transcript
 cat ~/.claude-orb/status.json
 ```
 
-Worth testing: empty stdin, malformed JSON, a missing transcript, and a transcript that
-gets truncated mid-line.
+Worth testing: empty stdin, malformed JSON, and a missing transcript.
 
 ## Third-party work
 
@@ -127,8 +128,8 @@ reuse before opening the PR.
 Releases are built by CI, not by hand — push a version tag:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds a **universal**
@@ -141,8 +142,8 @@ release notes explain the workaround. To fix that properly, add the Apple secret
 `APPLE_TEAM_ID`, …) to the repository and reference them in the workflow's `env` — the
 workflow is written so that's the only change needed.
 
-Bump the version in **both** `package.json` and `src-tauri/tauri.conf.json` before tagging;
-the tag and the bundle version should agree.
+Bump the version in **`package.json`**, **`src-tauri/Cargo.toml`**, and
+**`src-tauri/tauri.conf.json`** before tagging; the tag and the bundle version should agree.
 
 ## Style
 

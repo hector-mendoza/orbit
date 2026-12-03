@@ -1,0 +1,25 @@
+<!-- Use this template for skin-only PRs. -->
+
+## Skin
+
+- **Id** (file stem / `SKINS` key):
+- **Display name** (en / es if different):
+
+## What this changes
+
+<!-- One sentence: new look, redesign, or fix. -->
+
+## Checklist
+
+- [ ] `src/characters/<id>.avatar.json` added or updated
+- [ ] Registered in `src/skins.js` (`SKINS` + `SKIN_ORDER`)
+- [ ] Tray entry in `src-tauri/src/lib.rs` `SKINS` array
+- [ ] `validateCharacter` passes
+- [ ] Checked default + compact sizes
+- [ ] All four states: `working`, `waiting`, `done`, `idle`
+- [ ] Pointer follow looks right; silhouette reads without colour alone
+- [ ] Screenshot or short recording attached
+
+## Notes
+
+<!-- Palette choices, authoring source (Avatar Lab export vs hand-written), follow-ups. -->

@@ -43,6 +43,11 @@ jobs:
             console.log('ok', f)
           }
           EOF
+      - name: Vendor avatar bundle matches package
+        run: |
+          npm install --ignore-scripts
+          npm run vendor:avatar
+          git diff --exit-code src/vendor/avatar-web.js
       # Deliberately not byte-comparing against the committed icons: PNG bytes depend on
       # the platform's zlib, so a diff here would mean "different runner", not "stale".
       - name: Icon generator runs and produces valid PNGs

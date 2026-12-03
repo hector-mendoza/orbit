@@ -9,21 +9,10 @@ import json
 import os
 import sys
 import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
-MAX_SESSIONS = 300
 VALID_STATES = frozenset({"working", "waiting", "done", "idle"})
-
-
-def load_json(path: Path, default: dict) -> dict:
-    try:
-        with path.open() as fh:
-            value = json.load(fh)
-        return value if isinstance(value, dict) else default
-    except (OSError, ValueError, TypeError):
-        return default
 
 
 def write_atomic(path: Path, data: dict) -> None:
@@ -78,89 +67,13 @@ def resolve_cwd(payload: dict) -> str:
     return os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 
 
-def accumulate_tokens(
-    usage_path: Path, session_id: str, transcript: str | None
-) -> tuple[int, int]:
-    usage = load_json(usage_path, {})
-    sessions = usage.get("sessions")
-    if not isinstance(sessions, dict):
-        sessions = {}
-
-    entry = sessions.get(session_id)
-    if not isinstance(entry, dict):
-        entry = {}
-    offset = int(entry.get("offset") or 0)
-    tokens = int(entry.get("tokens") or 0)
-
-    if transcript and os.path.isfile(transcript):
-        try:
-            size = os.path.getsize(transcript)
-            if size < offset:
-                offset, tokens = 0, 0
-
-            with open(transcript, "rb") as fh:
-                fh.seek(offset)
-                chunk = fh.read()
-
-            cut = chunk.rfind(b"\n")
-            if cut >= 0:
-                for line in chunk[: cut + 1].splitlines():
-                    if not line.strip():
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except ValueError:
-                        continue
-                    if not isinstance(rec, dict):
-                        continue
-                    u = rec.get("message", {})
-                    u = u.get("usage") if isinstance(u, dict) else None
-                    if not isinstance(u, dict):
-                        u = rec.get("usage")
-                    if not isinstance(u, dict):
-                        continue
-                    tokens += (
-                        int(u.get("input_tokens") or 0)
-                        + int(u.get("output_tokens") or 0)
-                        + int(u.get("cache_creation_input_tokens") or 0)
-                    )
-                offset += cut + 1
-        except OSError:
-            pass
-
-    sessions[session_id] = {"offset": offset, "tokens": tokens, "last": int(time.time())}
-
-    if len(sessions) > MAX_SESSIONS:
-        ordered = sorted(
-            sessions.items(), key=lambda kv: kv[1].get("last", 0), reverse=True
-        )
-        sessions = dict(ordered[:MAX_SESSIONS])
-
-    total = sum(int(v.get("tokens") or 0) for v in sessions.values())
-    write_atomic(usage_path, {"sessions": sessions, "total": total})
-    return tokens, total
-
-
-def build_record(
-    state: str, source: str, payload: dict, orb_dir: Path
-) -> dict[str, Any]:
+def build_record(state: str, source: str, payload: dict) -> dict[str, Any]:
     if state not in VALID_STATES:
         state = "working"
 
     session_id = resolve_session_id(source, payload)
     cwd = resolve_cwd(payload)
     project = os.path.basename(str(cwd).rstrip("/")) or str(cwd)
-
-    usage_path = orb_dir / "usage.json"
-    transcript = payload.get("transcript_path")
-    if isinstance(transcript, str) and transcript:
-        tokens, total = accumulate_tokens(usage_path, session_id, transcript)
-    else:
-        usage = load_json(usage_path, {})
-        sessions = usage.get("sessions") if isinstance(usage.get("sessions"), dict) else {}
-        entry = sessions.get(session_id, {}) if isinstance(sessions, dict) else {}
-        tokens = int(entry.get("tokens") or 0) if isinstance(entry, dict) else 0
-        total = int(usage.get("total") or tokens)
 
     return {
         "state": state,
@@ -171,14 +84,12 @@ def build_record(
             "%Y-%m-%dT%H:%M:%SZ"
         ),
         "session_id": session_id,
-        "tokens": tokens,
-        "tokens_total": total,
     }
 
 
 def write_status(state: str, source: str, payload_raw: str, orb_dir: Path) -> None:
     payload = parse_payload(payload_raw)
-    record = build_record(state, source, payload, orb_dir)
+    record = build_record(state, source, payload)
     source_path = orb_dir / "sources" / f"{source}.json"
     write_atomic(source_path, record)
     # Legacy path — still updated so older Orbit builds keep working.

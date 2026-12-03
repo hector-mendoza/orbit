@@ -49,7 +49,7 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa). Puff/wisp removed for now (WIP).
+- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa).
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
@@ -192,7 +192,8 @@ Debug path shown in devtools: `read_status` returns the merged file path metadat
 
 ```bash
 npm run preview          # http://localhost:4317 — cycles states
-# ?state=waiting&skin=cat
+# ?state=waiting&skin=cat  ·  /gallery.html for all skins
+npm run gallery          # same server; open /gallery.html
 npm run vendor:avatar    # rebuild src/vendor/avatar-web.js after bumping the package
 npm run test:status      # status writer unit tests
 npm run lint:rust        # fmt + clippy

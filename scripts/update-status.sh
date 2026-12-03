@@ -27,7 +27,7 @@ if command -v python3 >/dev/null 2>&1 && [ -f "$WRITER" ]; then
   exit 0
 fi
 
-# --- Fallback with no python3 or writer: shell-only, no token accounting. ---
+# --- Fallback with no python3 or writer: shell-only status write. ---
 OUT="$ORB_DIR/status.json"
 SESSION_ID="$(printf '%s' "$PAYLOAD" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
 CONV_ID="$(printf '%s' "$PAYLOAD" | sed -n 's/.*"conversation_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
