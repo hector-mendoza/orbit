@@ -4,6 +4,15 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Fixed
+
+- **Black / empty Avatar Lab skin** on macOS: CSP now allows `'unsafe-eval'` (needed by
+  AJV/codegen in `createAvatar`), WKWebView gets a transparent window background, SVG
+  drop-shadow filters are removed (they painted black layers), and confetti uses a
+  lazy canvas under the avatar. Optional `ui-debug` HUD for skin mount failures.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
@@ -50,6 +59,7 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 Initial public release with Claude Code hook integration, multiple skins, growth curve, and macOS release workflow.
 
-[Unreleased]: https://github.com/hector-mendoza/orbit/compare/v0.3.0...main
+[Unreleased]: https://github.com/hector-mendoza/orbit/compare/v0.3.1...main
+[0.3.1]: https://github.com/hector-mendoza/orbit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/hector-mendoza/orbit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/hector-mendoza/orbit/compare/v0.1.1...v0.2.0
