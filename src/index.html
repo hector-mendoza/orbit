@@ -11,7 +11,8 @@
       <div id="creature">
         <div id="glow" aria-hidden="true"></div>
         <div id="avatar-host"></div>
-        <canvas id="confetti" width="220" height="200" aria-hidden="true"></canvas>
+        <!-- Confetti canvas is created in JS only while celebrating; a persistent
+             <canvas> composites as opaque black in macOS WKWebView transparent windows. -->
       </div>
       <div id="hud" hidden>
         <span id="state"></span>

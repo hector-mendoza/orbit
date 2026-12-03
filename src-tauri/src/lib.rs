@@ -292,6 +292,16 @@ fn get_skin() -> String {
     read_skin()
 }
 
+/// Frontend writes a small JSON dump here so we can diagnose blank-pet issues without Web Inspector.
+#[tauri::command]
+fn write_ui_debug(payload: serde_json::Value) -> Result<(), String> {
+    let dir = orb_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("ui-debug.json");
+    let body = serde_json::to_vec_pretty(&payload).map_err(|e| e.to_string())?;
+    std::fs::write(path, body).map_err(|e| e.to_string())
+}
+
 /// Persists the skin, syncs the tray ticks, and tells the window to switch.
 #[tauri::command]
 fn set_skin(app: tauri::AppHandle, name: String) {
@@ -414,6 +424,7 @@ pub fn run() {
             set_compact,
             get_dock_edge,
             set_dock_edge,
+            write_ui_debug,
             quit
         ])
         .setup(|app| {
@@ -547,6 +558,8 @@ pub fn run() {
                 let _ = w.set_always_on_top(true);
                 #[cfg(target_os = "macos")]
                 let _ = w.set_visible_on_all_workspaces(true);
+                // Ensure the webview clear color is fully transparent (not opaque black).
+                let _ = w.as_ref().window().set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
 
                 // Park it in the top-right of the current monitor. Computed at runtime so
                 // it lands correctly on any display size, rather than hardcoded coordinates.

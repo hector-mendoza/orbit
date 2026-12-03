@@ -105,7 +105,7 @@ html.compact {
 
 #avatar-host svg {
   overflow: visible;
-  filter: drop-shadow(0 6px 10px rgba(18, 16, 22, 0.28));
+  /* No CSS filter: WKWebView + transparent windows paints filtered layers as opaque black. */
 }
 
 #confetti {
