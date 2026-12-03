@@ -34,8 +34,10 @@ confettiView.style.width = `${cssW}px`;
 confettiView.style.height = `${cssH}px`;
 confettiView.width = cssW * dpr;
 confettiView.height = cssH * dpr;
-const cctx = confettiView.getContext("2d");
+// Explicit alpha: macOS WKWebView otherwise composites the overlay as opaque black.
+const cctx = confettiView.getContext("2d", { alpha: true });
 cctx.imageSmoothingEnabled = false;
+confettiView.hidden = true;
 
 // ------------------------------------------------------------------ skin state
 
@@ -74,8 +76,13 @@ async function setSkin(name) {
   if (!SKINS[name]) return;
   if (name === skinName && avatar) return;
   skinName = name;
-  const character = await loadCharacter(skinName);
-  mountAvatar(character, currentState);
+  try {
+    const character = await loadCharacter(skinName);
+    mountAvatar(character, currentState);
+  } catch (err) {
+    console.error("setSkin failed", err);
+    flashHud("skin error");
+  }
 }
 
 // ------------------------------------------------------------------ main frame
@@ -99,11 +106,16 @@ function render(now) {
     syncHud();
   }
 
-  cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
-  cctx.clearRect(0, 0, GRID_W, GRID_H);
   stepConfetti(particles, dt);
-  drawConfetti(cctx, particles);
-  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Hide the canvas when idle — a full-size transparent canvas still paints black
+  // over the Avatar Lab SVG in Tauri's macOS WKWebView.
+  confettiView.hidden = particles.length === 0;
+  if (particles.length) {
+    cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
+    cctx.clearRect(0, 0, GRID_W, GRID_H);
+    drawConfetti(cctx, particles);
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
 
   requestAnimationFrame(render);
 }
@@ -245,9 +257,14 @@ if (!tauri) {
 applyState("idle");
 
 avatarReady = (async () => {
-  const character = await loadCharacter(skinName);
-  mountAvatar(character, currentState);
-  syncHud();
+  try {
+    const character = await loadCharacter(skinName);
+    mountAvatar(character, currentState);
+    syncHud();
+  } catch (err) {
+    console.error("avatar mount failed", err);
+    flashHud("skin error");
+  }
 })();
 
 if (tauri) {
