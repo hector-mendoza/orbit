@@ -4,6 +4,14 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **Avatar Lab skins** — every look is now a procedural SVG character from
+  [@bible-strong/avatar-web](https://github.com/smontlouis/bible-strong-avatar-lab), with
+  distinctive silhouettes (Orbital, Loaf, Shade, Inkcloud, Slime, Flare, Ember). Heads follow
+  the pointer. Orbit states map onto the shared catalogue (`working` / `waiting` / `happy` /
+  `sleeping`).
+
 ## [0.2.0] - 2026-11-22
 
 ### Added

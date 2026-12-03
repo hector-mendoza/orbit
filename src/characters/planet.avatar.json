@@ -1,0 +1,107 @@
+{
+  "name": "Orbital",
+  "body": {
+    "primary": {
+      "type": "sphere",
+      "width": 210,
+      "height": 210,
+      "depth": 210,
+      "roundness": 1
+    },
+    "nodes": [
+      {
+        "color": "#f0e6d2",
+        "followsHead": false,
+        "surface": {
+          "type": "sphere",
+          "width": 72,
+          "height": 72,
+          "depth": 48,
+          "roundness": 1
+        },
+        "position": [108, -62, -28],
+        "rotation": [12, -18, 8]
+      },
+      {
+        "color": "#c9b896",
+        "followsHead": false,
+        "surface": {
+          "type": "sphere",
+          "width": 38,
+          "height": 38,
+          "depth": 26,
+          "roundness": 1
+        },
+        "position": [128, -28, -40],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "color": "#3d4f7a",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 54,
+          "height": 34,
+          "depth": 28,
+          "roundness": 1
+        },
+        "position": [-48, 28, 78],
+        "rotation": [18, -22, -10]
+      },
+      {
+        "color": "#3d4f7a",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 40,
+          "height": 26,
+          "depth": 22,
+          "roundness": 1
+        },
+        "position": [42, 48, 72],
+        "rotation": [-8, 16, 12]
+      }
+    ]
+  },
+  "colors": {
+    "body": "#24345c",
+    "eyes": "#f4efe6"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#12182a",
+      "width": 3,
+      "opacity": 0.55
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 0.92,
+      "height": 1.18,
+      "gap": 1.08,
+      "shiftY": -0.08
+    },
+    "nose": {
+      "enabled": false,
+      "shape": "inverted-triangle",
+      "roundness": 50,
+      "width": 14,
+      "height": 11,
+      "x": 0,
+      "y": 22,
+      "angle": 0
+    },
+    "mouth": {
+      "enabled": false,
+      "shape": "curve",
+      "curve": 45,
+      "width": 20,
+      "height": 6,
+      "x": 0,
+      "y": 35,
+      "angle": 0
+    },
+    "perspective": 1.15
+  }
+}

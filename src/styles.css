@@ -84,13 +84,40 @@ html.compact {
   pointer-events: none;
 }
 
-#orb {
+#avatar-host {
+  --growth: 1;
   position: relative;
+  width: var(--creature-w);
+  height: var(--creature-h);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+  transform: scale(var(--growth));
+  transform-origin: center 60%;
+  transition: width 220ms ease, height 220ms ease;
+}
+
+#avatar-host .bs-avatar,
+#avatar-host .orbit-avatar {
+  display: grid !important;
+  place-items: center;
+  line-height: 0;
+}
+
+#avatar-host svg {
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(18, 16, 22, 0.28));
+}
+
+#confetti {
+  position: absolute;
+  inset: 0;
   width: var(--creature-w);
   height: var(--creature-h);
   image-rendering: pixelated;
   pointer-events: none;
-  transition: width 220ms ease, height 220ms ease;
+  z-index: 2;
 }
 
 #hud {
@@ -179,7 +206,7 @@ html.compact #tokens {
   #glow,
   #stage,
   #creature,
-  #orb,
+  #avatar-host,
   #hud {
     transition: none;
   }

@@ -2,7 +2,9 @@ node_modules/
 __pycache__/
 *.pyc
 docs/demo-frames/
+docs/previews/
 src-tauri/target/
 src-tauri/gen/
 src-tauri/icons/orbit.iconset/
+.playwright-mcp/
 .DS_Store

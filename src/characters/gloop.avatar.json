@@ -1,0 +1,119 @@
+{
+  "name": "Slime",
+  "body": {
+    "primary": {
+      "type": "cone",
+      "width": 220,
+      "height": 240,
+      "depth": 200,
+      "roundness": 0,
+      "tipRoundness": 1.4,
+      "baseRoundness": 1.1,
+      "morphRoundness": 1.15
+    },
+    "nodes": [
+      {
+        "color": "#4fb85c",
+        "followsHead": true,
+        "surface": {
+          "type": "cone",
+          "width": 42,
+          "height": 70,
+          "depth": 38,
+          "roundness": 0,
+          "tipRoundness": 1.6,
+          "baseRoundness": 0.9,
+          "morphRoundness": 0.8
+        },
+        "position": [-48, 118, 20],
+        "rotation": [0, 0, -12]
+      },
+      {
+        "color": "#4fb85c",
+        "followsHead": true,
+        "surface": {
+          "type": "cone",
+          "width": 34,
+          "height": 58,
+          "depth": 30,
+          "roundness": 0,
+          "tipRoundness": 1.6,
+          "baseRoundness": 0.9,
+          "morphRoundness": 0.8
+        },
+        "position": [36, 124, 18],
+        "rotation": [0, 0, 10]
+      },
+      {
+        "color": "#4fb85c",
+        "followsHead": true,
+        "surface": {
+          "type": "cone",
+          "width": 28,
+          "height": 48,
+          "depth": 26,
+          "roundness": 0,
+          "tipRoundness": 1.5,
+          "baseRoundness": 0.85,
+          "morphRoundness": 0.7
+        },
+        "position": [8, 132, 8],
+        "rotation": [0, 0, 2]
+      },
+      {
+        "color": "#a8e8b0",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 56,
+          "height": 40,
+          "depth": 34,
+          "roundness": 1
+        },
+        "position": [-28, -48, 72],
+        "rotation": [20, -15, 0]
+      }
+    ]
+  },
+  "colors": {
+    "body": "#6ecf7a",
+    "eyes": "#1a2e1c"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#24582c",
+      "width": 3,
+      "opacity": 0.55
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 0.95,
+      "height": 1.1,
+      "gap": 1.12,
+      "shiftY": -0.06
+    },
+    "nose": {
+      "enabled": false,
+      "shape": "inverted-triangle",
+      "roundness": 50,
+      "width": 14,
+      "height": 11,
+      "x": 0,
+      "y": 22,
+      "angle": 0
+    },
+    "mouth": {
+      "enabled": true,
+      "shape": "curve",
+      "curve": 55,
+      "width": 26,
+      "height": 7,
+      "x": 0,
+      "y": 40,
+      "angle": 0
+    },
+    "perspective": 1.1
+  }
+}
