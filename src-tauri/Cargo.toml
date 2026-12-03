@@ -1,6 +1,6 @@
 [package]
 name = "orbit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Always-on-top desktop pet showing Claude Code and Cursor agent session status"
 edition = "2021"
 rust-version = "1.77"

@@ -1,7 +1,4 @@
-<!--
-Thanks for contributing to Orbit. Fill in what's relevant and delete what isn't — a
-one-line PR doesn't need every heading.
--->
+<!-- Fill in what's relevant; delete the rest for tiny PRs. -->
 
 ## What this changes
 
@@ -9,7 +6,7 @@ one-line PR doesn't need every heading.
 
 ## Why
 
-<!-- The problem or motivation. Link an issue with "Closes #123" if there is one. -->
+<!-- Problem or motivation. Link an issue with "Closes #123" if there is one. -->
 
 ## Type of change
 
@@ -23,9 +20,8 @@ one-line PR doesn't need every heading.
 ## How it was verified
 
 <!--
-Orbit is a visual, always-on-top widget — "it compiles" isn't enough. Say what you
-actually ran and saw. Screenshots or a short screen recording are the best evidence for
-anything visual.
+Orbit is visual — "it compiles" isn't enough. Say what you ran and saw.
+Screenshots or a short recording help for anything visual.
 -->
 
 - [ ] `npm run dev` — the change works in the real window
@@ -37,10 +33,7 @@ anything visual.
 
 ## Notes for the reviewer
 
-<!--
-Anything that would be hard to work out from the diff: a tradeoff you made, something you
-tried that didn't work, a follow-up you deliberately left out.
--->
+<!-- Tradeoffs, dead ends, or follow-ups left out on purpose. -->
 
 ---
 

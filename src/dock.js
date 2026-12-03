@@ -22,7 +22,6 @@ let dockEdge = /** @type {DockEdge} */ ("none");
 let dockHovered = false;
 let dockExpanded = false;
 let compactMode = false;
-let hideProject = false;
 
 /** Ignore move events caused by our own setPosition/setSize. */
 let suppressMoves = 0;
@@ -45,7 +44,6 @@ function applyDockClasses() {
   s.classList.toggle("docked-hover", dockEdge !== "none" && !dockExpanded && dockHovered);
   s.classList.toggle("docked-expanded", dockExpanded);
   dockRoot.classList.toggle("compact", compactMode);
-  dockRoot.classList.toggle("hide-project", hideProject);
   dockRoot.style.setProperty("--dock-scale", String(dockScale()));
 
   const origins = {
@@ -289,26 +287,10 @@ function applyCompact(enabled) {
   applyWindowSize();
 }
 
-function applyHideProject(enabled) {
-  const next = !!enabled;
-  if (hideProject === next) {
-    applyDockClasses();
-    return;
-  }
-  hideProject = next;
-  applyDockClasses();
-}
-
 function setCompact(enabled) {
   applyCompact(enabled);
   const t = tauriApi();
   if (t) t.core.invoke("set_compact", { enabled: compactMode }).catch(() => {});
-}
-
-function setHideProject(enabled) {
-  applyHideProject(enabled);
-  const t = tauriApi();
-  if (t) t.core.invoke("set_hide_project", { enabled: hideProject }).catch(() => {});
 }
 
 /**
@@ -392,11 +374,9 @@ function initDock() {
 
   Promise.all([
     t.core.invoke("get_compact").catch(() => false),
-    t.core.invoke("get_hide_project").catch(() => false),
     t.core.invoke("get_dock_edge").catch(() => "none"),
-  ]).then(([compact, hide, edge]) => {
+  ]).then(([compact, edge]) => {
     compactMode = !!compact;
-    hideProject = !!hide;
     applyDockClasses();
     applyWindowSize().then(() => {
       if (edge && edge !== "none") {
@@ -409,7 +389,6 @@ function initDock() {
 
   // Apply-only handlers — Rust already persisted; do not invoke back.
   t.event.listen("compact-changed", (e) => applyCompact(e.payload));
-  t.event.listen("hide-project-changed", (e) => applyHideProject(e.payload));
 }
 
 /** Call from click handler: restore full size when docked, otherwise pass through. */
@@ -428,7 +407,6 @@ window.OrbitDock = {
   initDock,
   handleDockClick,
   setCompact,
-  setHideProject,
   notifyDragStarted,
   isDocked: () => dockEdge !== "none" && !dockExpanded,
 };
