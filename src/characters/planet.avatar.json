@@ -1,5 +1,5 @@
 {
-  "name": "Orbital",
+  "name": "Luni",
   "body": {
     "primary": {
       "type": "sphere",
@@ -10,7 +10,7 @@
     },
     "nodes": [
       {
-        "color": "#f0e6d2",
+        "color": "#f3ead8",
         "followsHead": false,
         "surface": {
           "type": "sphere",
@@ -19,11 +19,19 @@
           "depth": 48,
           "roundness": 1
         },
-        "position": [108, -62, -28],
-        "rotation": [12, -18, 8]
+        "position": [
+          108,
+          -62,
+          -28
+        ],
+        "rotation": [
+          12,
+          -18,
+          8
+        ]
       },
       {
-        "color": "#c9b896",
+        "color": "#d4c4a4",
         "followsHead": false,
         "surface": {
           "type": "sphere",
@@ -32,47 +40,29 @@
           "depth": 26,
           "roundness": 1
         },
-        "position": [128, -28, -40],
-        "rotation": [0, 0, 0]
-      },
-      {
-        "color": "#3d4f7a",
-        "followsHead": true,
-        "surface": {
-          "type": "sphere",
-          "width": 54,
-          "height": 34,
-          "depth": 28,
-          "roundness": 1
-        },
-        "position": [-48, 28, 78],
-        "rotation": [18, -22, -10]
-      },
-      {
-        "color": "#3d4f7a",
-        "followsHead": true,
-        "surface": {
-          "type": "sphere",
-          "width": 40,
-          "height": 26,
-          "depth": 22,
-          "roundness": 1
-        },
-        "position": [42, 48, 72],
-        "rotation": [-8, 16, 12]
+        "position": [
+          128,
+          -28,
+          -40
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       }
     ]
   },
   "colors": {
-    "body": "#24345c",
-    "eyes": "#f4efe6"
+    "body": "#3d5478",
+    "eyes": "#f6f1e8"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#12182a",
-      "width": 3,
-      "opacity": 0.55
+      "color": "#2a3a55",
+      "width": 2.5,
+      "opacity": 0.45
     }
   },
   "face": {

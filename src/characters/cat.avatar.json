@@ -1,5 +1,5 @@
 {
-  "name": "Loaf",
+  "name": "Michi",
   "body": {
     "primary": {
       "type": "trapezoid",
@@ -12,7 +12,7 @@
     },
     "nodes": [
       {
-        "color": "#b85a32",
+        "color": "#c9724a",
         "followsHead": true,
         "surface": {
           "type": "cone",
@@ -24,11 +24,19 @@
           "baseRoundness": 0.85,
           "morphRoundness": 0.2
         },
-        "position": [-62, -108, -8],
-        "rotation": [8, 0, -22]
+        "position": [
+          -62,
+          -108,
+          -8
+        ],
+        "rotation": [
+          8,
+          0,
+          -22
+        ]
       },
       {
-        "color": "#b85a32",
+        "color": "#c9724a",
         "followsHead": true,
         "surface": {
           "type": "cone",
@@ -40,11 +48,19 @@
           "baseRoundness": 0.85,
           "morphRoundness": 0.2
         },
-        "position": [62, -108, -8],
-        "rotation": [8, 0, 22]
+        "position": [
+          62,
+          -108,
+          -8
+        ],
+        "rotation": [
+          8,
+          0,
+          22
+        ]
       },
       {
-        "color": "#f2c4b0",
+        "color": "#f5d0c0",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -53,11 +69,19 @@
           "depth": 22,
           "roundness": 1
         },
-        "position": [-58, 18, 78],
-        "rotation": [0, 0, 0]
+        "position": [
+          -58,
+          18,
+          78
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#f2c4b0",
+        "color": "#f5d0c0",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -66,11 +90,19 @@
           "depth": 22,
           "roundness": 1
         },
-        "position": [58, 18, 78],
-        "rotation": [0, 0, 0]
+        "position": [
+          58,
+          18,
+          78
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#e8a070",
+        "color": "#ebb088",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -79,21 +111,29 @@
           "depth": 70,
           "roundness": 1
         },
-        "position": [0, 78, -18],
-        "rotation": [0, 0, 0]
+        "position": [
+          0,
+          78,
+          -18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       }
     ]
   },
   "colors": {
-    "body": "#d4784a",
-    "eyes": "#2a1810"
+    "body": "#e08a5c",
+    "eyes": "#3a2418"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#5a2a16",
-      "width": 3,
-      "opacity": 0.7
+      "color": "#8a4e32",
+      "width": 2.5,
+      "opacity": 0.5
     }
   },
   "face": {

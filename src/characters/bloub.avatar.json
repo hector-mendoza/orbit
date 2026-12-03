@@ -1,5 +1,5 @@
 {
-  "name": "Inkcloud",
+  "name": "Tinta",
   "body": {
     "primary": {
       "type": "sphere",
@@ -18,8 +18,16 @@
           "depth": 90,
           "roundness": 1
         },
-        "position": [-62, 8, -12],
-        "rotation": [0, 0, 0]
+        "position": [
+          -62,
+          8,
+          -12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
         "followsHead": true,
@@ -30,8 +38,16 @@
           "depth": 96,
           "roundness": 1
         },
-        "position": [58, 14, -8],
-        "rotation": [0, 0, 0]
+        "position": [
+          58,
+          14,
+          -8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
         "followsHead": true,
@@ -42,8 +58,16 @@
           "depth": 86,
           "roundness": 1
         },
-        "position": [18, -52, -6],
-        "rotation": [0, 0, 0]
+        "position": [
+          18,
+          -52,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
         "followsHead": true,
@@ -54,8 +78,16 @@
           "depth": 72,
           "roundness": 1
         },
-        "position": [-28, -48, 10],
-        "rotation": [0, 0, 0]
+        "position": [
+          -28,
+          -48,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
         "followsHead": true,
@@ -66,11 +98,19 @@
           "depth": 78,
           "roundness": 1
         },
-        "position": [8, 58, 16],
-        "rotation": [0, 0, 0]
+        "position": [
+          8,
+          58,
+          16
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#0c1018",
+        "color": "#4a566a",
         "followsHead": false,
         "surface": {
           "type": "sphere",
@@ -79,11 +119,19 @@
           "depth": 40,
           "roundness": 1
         },
-        "position": [-88, 64, -40],
-        "rotation": [0, 0, 0]
+        "position": [
+          -88,
+          64,
+          -40
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#0c1018",
+        "color": "#4a566a",
         "followsHead": false,
         "surface": {
           "type": "sphere",
@@ -92,21 +140,50 @@
           "depth": 30,
           "roundness": 1
         },
-        "position": [96, 52, -36],
-        "rotation": [0, 0, 0]
+        "position": [
+          96,
+          52,
+          -36
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "color": "#6d7d96",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 52,
+          "height": 38,
+          "depth": 30,
+          "roundness": 1
+        },
+        "position": [
+          -30,
+          -42,
+          78
+        ],
+        "rotation": [
+          18,
+          -12,
+          0
+        ]
       }
     ]
   },
   "colors": {
-    "body": "#141820",
-    "eyes": "#f7f4ee"
+    "body": "#3a4558",
+    "eyes": "#f8f5ef"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#05070c",
-      "width": 2,
-      "opacity": 0.8
+      "color": "#b0bccd",
+      "width": 3.5,
+      "opacity": 0.78
     }
   },
   "face": {

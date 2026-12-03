@@ -1,5 +1,5 @@
 {
-  "name": "Shade",
+  "name": "Nube",
   "body": {
     "primary": {
       "type": "capsule",
@@ -10,7 +10,7 @@
     },
     "nodes": [
       {
-        "color": "#b5a6d6",
+        "color": "#c4b6df",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -19,11 +19,19 @@
           "depth": 60,
           "roundness": 1
         },
-        "position": [-58, 108, 12],
-        "rotation": [0, 0, -8]
+        "position": [
+          -58,
+          108,
+          12
+        ],
+        "rotation": [
+          0,
+          0,
+          -8
+        ]
       },
       {
-        "color": "#b5a6d6",
+        "color": "#c4b6df",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -32,11 +40,19 @@
           "depth": 64,
           "roundness": 1
         },
-        "position": [0, 118, 18],
-        "rotation": [0, 0, 0]
+        "position": [
+          0,
+          118,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#b5a6d6",
+        "color": "#c4b6df",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -45,11 +61,19 @@
           "depth": 60,
           "roundness": 1
         },
-        "position": [58, 108, 12],
-        "rotation": [0, 0, 8]
+        "position": [
+          58,
+          108,
+          12
+        ],
+        "rotation": [
+          0,
+          0,
+          8
+        ]
       },
       {
-        "color": "#ddd4f0",
+        "color": "#e8e0f6",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -58,11 +82,19 @@
           "depth": 28,
           "roundness": 1
         },
-        "position": [-36, -20, 78],
-        "rotation": [0, 0, 0]
+        "position": [
+          -36,
+          -20,
+          78
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
-        "color": "#ddd4f0",
+        "color": "#e8e0f6",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -71,21 +103,29 @@
           "depth": 28,
           "roundness": 1
         },
-        "position": [36, -20, 78],
-        "rotation": [0, 0, 0]
+        "position": [
+          36,
+          -20,
+          78
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       }
     ]
   },
   "colors": {
-    "body": "#c5b8e0",
-    "eyes": "#2e2840"
+    "body": "#d4cae8",
+    "eyes": "#3a3450"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#4a3f66",
-      "width": 2.5,
-      "opacity": 0.45
+      "color": "#6a6288",
+      "width": 2.2,
+      "opacity": 0.38
     }
   },
   "face": {

@@ -1,5 +1,5 @@
 {
-  "name": "Slime",
+  "name": "Gomi",
   "body": {
     "primary": {
       "type": "cone",
@@ -13,7 +13,7 @@
     },
     "nodes": [
       {
-        "color": "#4fb85c",
+        "color": "#6ec87a",
         "followsHead": true,
         "surface": {
           "type": "cone",
@@ -25,11 +25,19 @@
           "baseRoundness": 0.9,
           "morphRoundness": 0.8
         },
-        "position": [-48, 118, 20],
-        "rotation": [0, 0, -12]
+        "position": [
+          -48,
+          118,
+          20
+        ],
+        "rotation": [
+          0,
+          0,
+          -12
+        ]
       },
       {
-        "color": "#4fb85c",
+        "color": "#6ec87a",
         "followsHead": true,
         "surface": {
           "type": "cone",
@@ -41,11 +49,19 @@
           "baseRoundness": 0.9,
           "morphRoundness": 0.8
         },
-        "position": [36, 124, 18],
-        "rotation": [0, 0, 10]
+        "position": [
+          36,
+          124,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          10
+        ]
       },
       {
-        "color": "#4fb85c",
+        "color": "#6ec87a",
         "followsHead": true,
         "surface": {
           "type": "cone",
@@ -57,11 +73,19 @@
           "baseRoundness": 0.85,
           "morphRoundness": 0.7
         },
-        "position": [8, 132, 8],
-        "rotation": [0, 0, 2]
+        "position": [
+          8,
+          132,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          2
+        ]
       },
       {
-        "color": "#a8e8b0",
+        "color": "#c2f0c8",
         "followsHead": true,
         "surface": {
           "type": "sphere",
@@ -70,21 +94,29 @@
           "depth": 34,
           "roundness": 1
         },
-        "position": [-28, -48, 72],
-        "rotation": [20, -15, 0]
+        "position": [
+          -28,
+          -48,
+          72
+        ],
+        "rotation": [
+          20,
+          -15,
+          0
+        ]
       }
     ]
   },
   "colors": {
-    "body": "#6ecf7a",
-    "eyes": "#1a2e1c"
+    "body": "#8ed89a",
+    "eyes": "#243828"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#24582c",
-      "width": 3,
-      "opacity": 0.55
+      "color": "#4a7a52",
+      "width": 2.5,
+      "opacity": 0.42
     }
   },
   "face": {

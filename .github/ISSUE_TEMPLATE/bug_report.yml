@@ -27,7 +27,7 @@ body:
     id: skin
     attributes:
       label: Which skin
-      options: ["planet (Orbital)", "cat (Loaf)", "ghost (Shade)", "bloub (Inkcloud)", "gloop (Slime)", "spark (Flare)", "wisp (Ember)", "all of them", "not skin-specific"]
+      options: ["planet (Luni)", "cat (Michi)", "ghost (Nube)", "bloub (Tinta)", "gloop (Gomi)", "spark (Chispa)", "wisp (Brasa)", "all of them", "not skin-specific"]
     validations:
       required: true
   - type: dropdown

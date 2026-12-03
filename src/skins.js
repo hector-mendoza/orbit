@@ -4,31 +4,31 @@ export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", 
 
 export const SKINS = {
   planet: {
-    label: "Orbital",
+    label: "Luni",
     file: "characters/planet.avatar.json",
   },
   cat: {
-    label: "Loaf",
+    label: "Michi",
     file: "characters/cat.avatar.json",
   },
   ghost: {
-    label: "Shade",
+    label: "Nube",
     file: "characters/ghost.avatar.json",
   },
   bloub: {
-    label: "Inkcloud",
+    label: "Tinta",
     file: "characters/bloub.avatar.json",
   },
   gloop: {
-    label: "Slime",
+    label: "Gomi",
     file: "characters/gloop.avatar.json",
   },
   spark: {
-    label: "Flare",
+    label: "Chispa",
     file: "characters/spark.avatar.json",
   },
   wisp: {
-    label: "Ember",
+    label: "Brasa",
     file: "characters/wisp.avatar.json",
   },
 };
