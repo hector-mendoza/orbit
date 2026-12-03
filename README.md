@@ -11,9 +11,7 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-8fb0f9.svg)](https://nodejs.org)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri-8fb0f9.svg)](https://tauri.app)
 
-![Orbit demo — working, waiting, done, and idle states](docs/orbit-demo.gif)
-
-A small creature floats on your desktop in a transparent, always-on-top window. It follows your cursor, glows softly while an agent works, turns amber when something needs you, throws confetti when a run finishes, and dozes when nothing is happening.
+A small creature floats on your desktop in a transparent, always-on-top window. It follows your cursor, glows softly while an agent works, turns amber when something needs you, throws confetti when a run finishes, and dozes when nothing is happening. See [Looks](#looks) for the Avatar Lab skins.
 
 [Download releases](https://github.com/hector-mendoza/orbit/releases) · [Quick start](#quick-start) · [Cursor setup](#cursor-agent-support)
 
