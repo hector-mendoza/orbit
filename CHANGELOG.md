@@ -4,6 +4,12 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **Compact size** remounts the Avatar Lab pet at ~100px (not just a smaller HUD/window).
+- **Pin to edge** tray submenu tucks the pet against left/right/top/bottom; hover reveals
+  from the edge, click undocks. Drag-to-edge docking still works (including corners).
+
 ## [0.3.1] - 2026-12-03
 
 ### Fixed

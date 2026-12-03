@@ -29,6 +29,7 @@ npm run gallery     # same server; open http://localhost:4317/gallery.html
 
 - `?state=waiting` — pin a state instead of cycling
 - `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`)
+- `?compact=1` — remount the Avatar Lab pet at the compact SVG size
 
 Move the pointer over the preview: every skin follows it (`followPointer`).
 

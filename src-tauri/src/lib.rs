@@ -25,6 +25,29 @@ const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
 /// anywhere — the tray itself, or a right-click on the window.
 struct SkinMenu(Mutex<Vec<(String, CheckMenuItem<Wry>)>>);
 
+/// Pin-to-edge tray checks (none / left / right / top / bottom).
+struct DockEdgeMenu(Mutex<Vec<(String, CheckMenuItem<Wry>)>>);
+
+const DOCK_EDGE_ITEMS: [(&str, &str); 5] = [
+    ("none", "Free (unpinned)"),
+    ("left", "Left"),
+    ("right", "Right"),
+    ("top", "Top"),
+    ("bottom", "Bottom"),
+];
+
+fn sync_dock_edge_menu(app: &tauri::AppHandle, edge: &str) {
+    // Tray only offers cardinal edges + Free; corner docks clear all ticks.
+    let check = matches!(edge, "none" | "left" | "right" | "top" | "bottom").then_some(edge);
+    if let Some(menu) = app.try_state::<DockEdgeMenu>() {
+        if let Ok(items) = menu.0.lock() {
+            for (id, item) in items.iter() {
+                let _ = item.set_checked(check == Some(id.as_str()));
+            }
+        }
+    }
+}
+
 /// Raw contents of ~/.claude-orb/status.json plus a little metadata the UI needs.
 #[derive(Serialize)]
 pub struct StatusPayload {
@@ -341,10 +364,17 @@ fn get_dock_edge() -> String {
 }
 
 #[tauri::command]
-fn set_dock_edge(edge: String) {
-    if is_valid_dock_edge(&edge) {
-        write_config_key("dock_edge", serde_json::Value::String(edge));
+fn set_dock_edge(app: tauri::AppHandle, edge: String) {
+    if !is_valid_dock_edge(&edge) {
+        return;
     }
+    if read_dock_edge() == edge {
+        sync_dock_edge_menu(&app, &edge);
+        return;
+    }
+    write_config_key("dock_edge", serde_json::Value::String(edge.clone()));
+    sync_dock_edge_menu(&app, &edge);
+    let _ = app.emit("dock-edge-changed", edge);
 }
 
 #[tauri::command]
@@ -476,6 +506,31 @@ pub fn run() {
                 None::<&str>,
             )?;
 
+            let current_edge = read_dock_edge();
+            let tray_edge = match current_edge.as_str() {
+                "left" | "right" | "top" | "bottom" | "none" => current_edge.as_str(),
+                _ => "none",
+            };
+            let mut edge_items = Vec::new();
+            for (id, label) in DOCK_EDGE_ITEMS {
+                edge_items.push((
+                    id.to_string(),
+                    CheckMenuItem::with_id(
+                        app,
+                        format!("dock:{id}"),
+                        label,
+                        true,
+                        id == tray_edge,
+                        None::<&str>,
+                    )?,
+                ));
+            }
+            let edge_refs: Vec<&dyn tauri::menu::IsMenuItem<Wry>> = edge_items
+                .iter()
+                .map(|(_, item)| item as &dyn tauri::menu::IsMenuItem<Wry>)
+                .collect();
+            let pin_menu = Submenu::with_items(app, "Pin to edge", true, &edge_refs)?;
+
             let show = MenuItem::with_id(app, "toggle-visible", "Hide orb", true, None::<&str>)?;
             let coffee = MenuItem::with_id(app, "coffee", "Buy me a coffee", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit Orbit", true, None::<&str>)?;
@@ -487,6 +542,7 @@ pub fn run() {
                     &skin_menu,
                     &sep,
                     &compact_item,
+                    &pin_menu,
                     &login_item,
                     &show,
                     &sep_support,
@@ -496,6 +552,7 @@ pub fn run() {
             )?;
 
             app.manage(SkinMenu(Mutex::new(skin_items)));
+            app.manage(DockEdgeMenu(Mutex::new(edge_items)));
 
             let login_toggle = login_item.clone();
             let compact_toggle = compact_item.clone();
@@ -509,6 +566,10 @@ pub fn run() {
                     let id = event.id.as_ref();
                     if let Some(name) = id.strip_prefix("skin:") {
                         set_skin(app.clone(), name.to_string());
+                        return;
+                    }
+                    if let Some(edge) = id.strip_prefix("dock:") {
+                        set_dock_edge(app.clone(), edge.to_string());
                         return;
                     }
                     match id {

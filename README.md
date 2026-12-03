@@ -166,8 +166,8 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | Key | Default | Purpose |
 | --- | ------- | ------- |
 | `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`) |
-| `compact` | `false` | Smaller window |
-| `dock_edge` | `none` | Snap to screen edge |
+| `compact` | `false` | Smaller window **and** Avatar Lab pet (~100px vs 168px) |
+| `dock_edge` | `none` | Pin/tuck to a screen edge (`left`/`right`/`top`/`bottom`, or corners via drag) |
 | `editor` | *(auto)* | App name/binary for click-to-open |
 
 ### Status file shape
@@ -190,7 +190,8 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | **Click** | Open project folder in editor |
 | **Drag** | Move window |
 | **Right-click** | Cycle skins |
-| **Tray** | Skins, compact, login item, quit |
+| **Tray** | Skins, compact size, **Pin to edge**, login item, quit |
+| **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting
 
