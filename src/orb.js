@@ -8,6 +8,7 @@
 import { createAvatar } from "./vendor/avatar-web.js";
 import {
   AVATAR_SIZE,
+  AVATAR_SIZE_COMPACT,
   AVATAR_STATE,
   DEFAULT_SKIN,
   GRID_H,
@@ -20,6 +21,13 @@ import {
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
+
+function avatarPixelSize() {
+  const compact =
+    document.documentElement.classList.contains("compact") ||
+    window.OrbitDock?.isCompact?.();
+  return compact ? AVATAR_SIZE_COMPACT : AVATAR_SIZE;
+}
 
 // ---------------------------------------------------------------- canvas setup
 
@@ -59,6 +67,8 @@ function tearDownConfettiCanvas() {
 let skinName = DEFAULT_SKIN;
 let avatar = null;
 let avatarReady = null;
+/** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
+let mountedSize = 0;
 const characterCache = new Map();
 
 async function loadCharacter(name) {
@@ -100,13 +110,14 @@ function mountFallbackPet(reason) {
   wrap.className = "orbit-avatar orbit-fallback";
   wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", skinLabel(skinName));
-  wrap.innerHTML = `<svg viewBox="-120 -120 240 240" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" aria-hidden="true">
+  const px = avatarPixelSize();
+  wrap.innerHTML = `<svg viewBox="-120 -120 240 240" width="${px}" height="${px}" aria-hidden="true">
     <circle cx="0" cy="0" r="100" fill="#3f5f8f" stroke="#2a4064" stroke-width="3"/>
     <ellipse cx="-28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
     <ellipse cx="28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
   </svg>`;
   host.appendChild(wrap);
-  reportUiDebug({ fallback: true, reason: String(reason) });
+  reportUiDebug({ fallback: true, reason: String(reason), size: px });
 }
 
 function mountAvatar(character, state) {
@@ -115,15 +126,29 @@ function mountAvatar(character, state) {
     avatar = null;
   }
   host.replaceChildren();
+  const size = avatarPixelSize();
+  mountedSize = size;
   avatar = createAvatar(host, {
     character,
     state: AVATAR_STATE[state] ?? "idle",
-    size: AVATAR_SIZE,
+    size,
     followPointer: true,
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
-  reportUiDebug({ mounted: true, hasAvatarApi: !!avatar });
+  reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
+}
+
+/** Remount at compact/normal SVG size without changing skin or state. */
+async function remountForSize() {
+  if (avatar && mountedSize === avatarPixelSize()) return;
+  try {
+    const character = await loadCharacter(skinName);
+    mountAvatar(character, currentState);
+  } catch (err) {
+    console.error("remountForSize failed", err);
+    mountFallbackPet(err?.message || err);
+  }
 }
 
 async function setSkin(name) {
@@ -309,7 +334,15 @@ const previewParams = tauri ? null : new URLSearchParams(location.search);
 if (!tauri) {
   const pinnedSkin = previewParams.get("skin");
   if (pinnedSkin && SKINS[pinnedSkin]) skinName = pinnedSkin;
+  // Browser preview: ?compact=1 shrinks the pet the same way as the tray toggle.
+  if (previewParams.get("compact") === "1") {
+    document.documentElement.classList.add("compact");
+  }
 }
+
+window.addEventListener("orbit-compact", () => {
+  avatarReady = remountForSize();
+});
 
 applyState("idle");
 

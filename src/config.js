@@ -27,5 +27,6 @@ export const STATES = {
 
 export const DEFAULT_SKIN = "planet";
 
-/** SVG size passed to createAvatar. */
+/** SVG size passed to createAvatar (logical CSS px). Compact must remount smaller. */
 export const AVATAR_SIZE = 168;
+export const AVATAR_SIZE_COMPACT = 100;

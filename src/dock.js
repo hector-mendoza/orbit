@@ -7,13 +7,17 @@
 const DOCK = {
   /** Logical CSS px — converted with monitor scale when measuring. */
   snapPx: 48,
-  peekPx: 36,
+  /** How much of the window stays on-screen while tucked. */
+  peekPx: 40,
+  /** On hover, slide out so more of the pet is visible (reveal). */
+  revealPx: 128,
   dockScale: 0.55,
-  hoverScale: 0.85,
+  hoverScale: 0.88,
   normalW: 248,
   normalH: 236,
-  compactW: 196,
-  compactH: 186,
+  /** Matches a visibly smaller Avatar Lab remount (~100px SVG). */
+  compactW: 156,
+  compactH: 148,
 };
 
 /** @typedef {"none"|"left"|"right"|"top"|"bottom"|"top-left"|"top-right"|"bottom-left"|"bottom-right"} DockEdge */
@@ -153,15 +157,9 @@ async function setWinPos(x, y) {
   });
 }
 
-/** Position window so only a sliver remains visible at the chosen edge. */
-async function snapToEdge(edge) {
-  if (!edge || edge === "none") return;
-
-  const mon = await getMonitor();
-  const bounds = await getBounds();
-  if (!mon || !bounds) return;
-
-  const peek = Math.round(DOCK.peekPx * mon.scale);
+/** Compute tucked (or revealed) outer position for an edge. */
+function edgePosition(edge, bounds, mon, visiblePx) {
+  const peek = Math.round(visiblePx * mon.scale);
   let x = bounds.x;
   let y = bounds.y;
 
@@ -193,7 +191,47 @@ async function snapToEdge(edge) {
     );
   }
 
+  return { x, y };
+}
+
+/** Position window so only a sliver (or a revealed strip) remains visible. */
+async function snapToEdge(edge, { reveal = false } = {}) {
+  if (!edge || edge === "none") return;
+
+  const mon = await getMonitor();
+  const bounds = await getBounds();
+  if (!mon || !bounds) return;
+
+  const visible = reveal ? DOCK.revealPx : DOCK.peekPx;
+  const { x, y } = edgePosition(edge, bounds, mon, visible);
   await setWinPos(x, y);
+}
+
+/** Park at the middle of an edge, then tuck (used by tray Pin). */
+async function placeOnEdge(edge) {
+  if (!edge || edge === "none") return;
+  const mon = await getMonitor();
+  const bounds = await getBounds();
+  if (!mon || !bounds) return;
+
+  const margin = Math.round(16 * mon.scale);
+  let x = bounds.x;
+  let y = bounds.y;
+
+  if (edge === "left" || edge === "right") {
+    y = mon.y + Math.round((mon.h - bounds.h) / 2);
+    x = edge === "left" ? mon.x + margin : mon.x + mon.w - bounds.w - margin;
+  } else if (edge === "top" || edge === "bottom") {
+    x = mon.x + Math.round((mon.w - bounds.w) / 2);
+    y = edge === "top" ? mon.y + margin : mon.y + mon.h - bounds.h - margin;
+  } else {
+    // Corners: sit just inside, then tuck.
+    x = edge.includes("left") ? mon.x + margin : mon.x + mon.w - bounds.w - margin;
+    y = edge.includes("top") ? mon.y + margin : mon.y + mon.h - bounds.h - margin;
+  }
+
+  await setWinPos(x, y);
+  await snapToEdge(edge);
 }
 
 async function undock(inward = true) {
@@ -275,6 +313,13 @@ async function applyWindowSize() {
   }
 }
 
+/** Notify orb.js so Avatar Lab remounts at the matching SVG size. */
+function notifyCompactListeners() {
+  window.dispatchEvent(
+    new CustomEvent("orbit-compact", { detail: { compact: compactMode } }),
+  );
+}
+
 /** Apply UI only — does not write config or emit (avoids tray↔JS feedback loops). */
 function applyCompact(enabled) {
   const next = !!enabled;
@@ -284,13 +329,53 @@ function applyCompact(enabled) {
   }
   compactMode = next;
   applyDockClasses();
-  applyWindowSize();
+  notifyCompactListeners();
+  applyWindowSize().then(() => {
+    if (dockEdge !== "none" && !dockExpanded) {
+      snapToEdge(dockEdge, { reveal: dockHovered });
+    }
+  });
 }
 
 function setCompact(enabled) {
   applyCompact(enabled);
   const t = tauriApi();
   if (t) t.core.invoke("set_compact", { enabled: compactMode }).catch(() => {});
+}
+
+/**
+ * Pin / unpin from tray or API. `edge` is none|left|right|top|bottom|(corners).
+ * Does not re-invoke Rust when `fromTray` — config already written.
+ */
+async function pinToEdge(edge, { fromTray = false } = {}) {
+  const next = edge && isEdge(edge) ? edge : "none";
+
+  if (next === "none") {
+    await undock(true);
+    if (!fromTray) persistDock("none");
+    return;
+  }
+
+  dockExpanded = false;
+  dockHovered = false;
+  dockEdge = next;
+  applyDockClasses();
+  await applyWindowSize();
+  await placeOnEdge(next);
+  if (!fromTray) persistDock(next);
+}
+
+function isEdge(edge) {
+  return (
+    edge === "left" ||
+    edge === "right" ||
+    edge === "top" ||
+    edge === "bottom" ||
+    edge === "top-left" ||
+    edge === "top-right" ||
+    edge === "bottom-left" ||
+    edge === "bottom-right"
+  );
 }
 
 /**
@@ -352,6 +437,8 @@ function initDock() {
     if (dockEdge !== "none" && !dockExpanded) {
       dockHovered = true;
       applyDockClasses();
+      // Slide out from the edge so the creature is usable, not just scaled.
+      snapToEdge(dockEdge, { reveal: true });
     }
   });
 
@@ -359,6 +446,7 @@ function initDock() {
     if (dockEdge !== "none" && !dockExpanded) {
       dockHovered = false;
       applyDockClasses();
+      snapToEdge(dockEdge, { reveal: false });
     }
   });
 
@@ -378,6 +466,7 @@ function initDock() {
   ]).then(([compact, edge]) => {
     compactMode = !!compact;
     applyDockClasses();
+    notifyCompactListeners();
     applyWindowSize().then(() => {
       if (edge && edge !== "none") {
         dockEdge = edge;
@@ -389,6 +478,12 @@ function initDock() {
 
   // Apply-only handlers — Rust already persisted; do not invoke back.
   t.event.listen("compact-changed", (e) => applyCompact(e.payload));
+  t.event.listen("dock-edge-changed", (e) => {
+    const edge = typeof e.payload === "string" ? e.payload : "none";
+    // Drag-to-dock already applied local state before persist; skip re-park.
+    if (edge === dockEdge) return;
+    pinToEdge(edge, { fromTray: true });
+  });
 }
 
 /** Call from click handler: restore full size when docked, otherwise pass through. */
@@ -407,6 +502,9 @@ window.OrbitDock = {
   initDock,
   handleDockClick,
   setCompact,
+  pinToEdge,
   notifyDragStarted,
+  isCompact: () => compactMode,
   isDocked: () => dockEdge !== "none" && !dockExpanded,
+  dockEdge: () => dockEdge,
 };

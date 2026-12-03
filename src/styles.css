@@ -27,9 +27,11 @@ body {
 }
 
 html.compact {
-  --creature-w: 168px;
-  --creature-h: 152px;
-  --glow-size: 144px;
+  --creature-w: 132px;
+  --creature-h: 120px;
+  --glow-size: 112px;
+  --window-w: 156px;
+  --window-h: 148px;
 }
 
 #stage {
