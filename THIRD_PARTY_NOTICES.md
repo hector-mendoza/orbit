@@ -5,28 +5,22 @@ those licenses require.
 
 ---
 
-## bloub
+## @bible-strong/avatar-web / @bible-strong/avatar-core
 
-The `bloub` skin (`src/skin-bloub.js`) is derived from **bloub** by Jérémy Perret —
-an SVG recreation of the x.ai bot avatar.
+Orbit's creature skins are rendered with **Bible Strong Avatar Lab** runtime packages
+(`@bible-strong/avatar-web` and its dependency `@bible-strong/avatar-core`), vendored as a
+bundled ESM build in `src/vendor/avatar-web.js`. Character designs in `src/characters/` are
+Orbit originals written against that project's character schema.
 
-- Source: https://github.com/jeremy-prt/bloub
-- Demo: https://bloub.vercel.app
+- Source: https://github.com/smontlouis/bible-strong-avatar-lab
+- Studio: https://avatars.bible-strong.app
 - License: MIT
-
-**What Orbit uses:** the cloud silhouette's vector path data, and the eye proportions,
-drift and blink behaviour measured from that artwork. The path data is embedded verbatim
-in `src/skin-bloub.js`; the surrounding rendering, state mapping and rim lighting are
-Orbit's own.
-
-**Note on lineage:** bloub is itself a recreation of the x.ai bot avatar, so this skin's
-shape ultimately derives from xAI's mascot design. Orbit is not affiliated with or
-endorsed by xAI.
+- Copyright (c) 2026 Stéphane Montlouis-Calixte and contributors
 
 ```
 MIT License
 
-Copyright (c) 2026 Jérémy Perret
+Copyright (c) 2026 Stéphane Montlouis-Calixte and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

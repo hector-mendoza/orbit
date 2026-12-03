@@ -29,7 +29,7 @@ anything visual.
 -->
 
 - [ ] `npm run dev` — the change works in the real window
-- [ ] `npm run preview` — checked in the browser (states / skins / growth)
+- [ ] `npm run preview` — checked in the browser (states / skins)
 - [ ] `cargo clippy` and `cargo fmt --check` pass
 - [ ] Checked all four states: `working`, `waiting`, `done`, `idle`
 
@@ -48,11 +48,10 @@ tried that didn't work, a follow-up you deliberately left out.
 <summary>Checklist for changes touching specific areas</summary>
 
 **If you added or changed a skin**
-- [ ] Renders correctly at the smallest and largest growth scale (`?tokens=0` and
-      `?tokens=100000000`) — small sizes usually need reduced detail, not just scaling
-- [ ] Registered in `src/index.html`, `SKIN_ORDER` in `src/orb.js`, and the `SKINS` array
-      in `src-tauri/src/lib.rs`
-- [ ] Has one moving feature that signals state without relying on colour
+- [ ] Looks right at default and compact sizes
+- [ ] Character validates with `@bible-strong/avatar-core`'s `validateCharacter`
+- [ ] Registered in `src/skins.js` and the `SKINS` array in `src-tauri/src/lib.rs`
+- [ ] Head follows the pointer; silhouette still reads without relying on colour alone
 
 **If you changed the hook script**
 - [ ] Still exits `0` on every path, including malformed/empty stdin

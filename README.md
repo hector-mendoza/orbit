@@ -4,7 +4,7 @@
 
 # Orbit
 
-**A desktop pet that shows what your Claude Code and Cursor agent sessions are doing.**
+**A desktop pet that shows what your Claude Code and Cursor agent sessions are doing — and watches your cursor while it does.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-8fb0f9.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-8fb0f9.svg)](#install)
@@ -13,7 +13,7 @@
 
 ![Orbit demo — working, waiting, done, and idle states](docs/orbit-demo.gif)
 
-A small creature floats on your desktop in a transparent, always-on-top window. It breathes and glows blue while an agent works, turns amber when something needs you, throws confetti when a run finishes, and dozes when nothing is happening. It grows as you spend tokens.
+A small creature floats on your desktop in a transparent, always-on-top window. It follows your cursor, glows softly while an agent works, turns amber when something needs you, throws confetti when a run finishes, and dozes when nothing is happening.
 
 [Download releases](https://github.com/hector-mendoza/orbit/releases) · [Quick start](#quick-start) · [Cursor setup](#cursor-agent-support)
 
@@ -49,18 +49,17 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Growth** — size tracks token usage (log scale; cache reads excluded).
-- **Seven skins** — planet, cat, ghost, bloub, gloop, spark, wisp (tray or right-click to switch).
+- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa). Puff/wisp removed for now (WIP).
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
-| `working` | Prompt submitted, tools running | Gentle bob, soft blue glow |
-| `waiting` | Permission / approval hooks | Amber glow, shake |
-| `done` | Agent turn finished | Confetti, green glow |
-| `idle` | No update for 5+ minutes | Still, slow blink |
+| `working` | Prompt submitted, tools running | Working motion, soft blue glow, “working” label |
+| `waiting` | Permission / approval hooks | Soft amber glow, waiting pose |
+| `done` | Agent turn finished | Happy pose, confetti, soft green glow |
+| `idle` | No update for 5+ minutes | Sleepy face, quiet grey glow |
 
 ## Install
 
@@ -121,7 +120,7 @@ The app reads `~/.claude-orb/sources/*.json`, picks the **newest `timestamp`**, 
 
 ### Claude Code
 
-Hooks on `UserPromptSubmit`, `Notification`, and `Stop` map to `working`, `waiting`, and `done`. The hook payload (stdin JSON) supplies `session_id`, `cwd`, and `transcript_path` for token growth.
+Hooks on `UserPromptSubmit`, `Notification`, and `Stop` map to `working`, `waiting`, and `done`. The hook payload (stdin JSON) supplies `session_id`, `cwd`, and optional `transcript_path`.
 
 ### Cursor agent support
 
@@ -135,7 +134,6 @@ Hooks on `UserPromptSubmit`, `Notification`, and `Stop` map to `working`, `waiti
 
 - Hook commands use **`bash`** — on Windows use Git Bash/WSL.
 - **Cloud Agents** on remote VMs update status on *that* machine, not your desktop pet unless you run Orbit there too.
-- **`transcript_path`** must be enabled in Cursor for token growth from Cursor sessions (same idea as Claude transcripts).
 - Cursor must load hooks (reload window after install).
 
 Re-register Cursor only:
@@ -150,13 +148,10 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Key | Default | Purpose |
 | --- | ------- | ------- |
-| `skin` | `planet` | Active creature skin |
+| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`) |
 | `compact` | `false` | Smaller window |
-| `hide_project` | `false` | Hide project name in HUD |
 | `dock_edge` | `none` | Snap to screen edge |
 | `editor` | *(auto)* | App name/binary for click-to-open |
-
-Growth curve constants are in [`src/config.js`](src/config.js) (`GROWTH_SOURCE`, `GROWTH_RANGE`).
 
 ### Status file shape
 
@@ -167,9 +162,7 @@ Growth curve constants are in [`src/config.js`](src/config.js) (`GROWTH_SOURCE`,
   "project": "orbit",
   "cwd": "/Users/you/Developer/orbit",
   "timestamp": "2026-11-22T20:15:00Z",
-  "session_id": "conv-abc",
-  "tokens": 128400,
-  "tokens_total": 1364395
+  "session_id": "conv-abc"
 }
 ```
 
@@ -180,7 +173,7 @@ Growth curve constants are in [`src/config.js`](src/config.js) (`GROWTH_SOURCE`,
 | **Click** | Open project folder in editor |
 | **Drag** | Move window |
 | **Right-click** | Cycle skins |
-| **Tray** | Skins, compact, hide project name, login item, quit |
+| **Tray** | Skins, compact, login item, quit |
 
 ## Troubleshooting
 
@@ -192,7 +185,6 @@ Growth curve constants are in [`src/config.js`](src/config.js) (`GROWTH_SOURCE`,
 | **Windows** hooks silent | Use Git Bash; ensure `bash` and `python3` are on PATH for Cursor. |
 | **Can't open** macOS app | Remove quarantine (`xattr` above) or build from source. |
 | Wrong **editor** on click | Set `"editor": "Cursor"` or `"Visual Studio Code"` in `config.json`. |
-| **Growth** flat | Transcript path missing or token fields empty; check hook payload has `transcript_path`. |
 
 Debug path shown in devtools: `read_status` returns the merged file path metadata in the Tauri app.
 
@@ -200,12 +192,14 @@ Debug path shown in devtools: `read_status` returns the merged file path metadat
 
 ```bash
 npm run preview          # http://localhost:4317 — cycles states
-# ?state=waiting&skin=cat&tokens=25000000
+# ?state=waiting&skin=cat
+npm run vendor:avatar    # rebuild src/vendor/avatar-web.js after bumping the package
 npm run test:status      # status writer unit tests
 npm run lint:rust        # fmt + clippy
 ```
 
-Architecture and skin authoring: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Architecture and skin authoring: see [CONTRIBUTING.md](CONTRIBUTING.md). Characters are
+Bible Strong Avatar Lab `.avatar.json` files under `src/characters/`.
 
 ## Contributing
 

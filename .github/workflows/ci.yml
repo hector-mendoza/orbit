@@ -19,8 +19,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
-      # The window is plain classic scripts with no bundler or test runner, so a parse
-      # check is the meaningful automated gate. Visual behaviour is verified by hand —
+      # Parse-check every frontend script. Visual behaviour is verified by hand —
       # see the checklist in the PR template.
       - name: Parse-check every script
         run: |
@@ -28,6 +27,22 @@ jobs:
             echo "checking $f"
             node --check "$f"
           done
+          node --input-type=module -e "await import('./src/config.js'); await import('./src/skins.js'); await import('./src/confetti.js'); console.log('module graph ok')"
+      - name: Validate avatar characters
+        run: |
+          npm install --ignore-scripts
+          node --input-type=module <<'EOF'
+          import { validateCharacter } from '@bible-strong/avatar-core'
+          import { readdirSync, readFileSync } from 'fs'
+          for (const f of readdirSync('src/characters').filter((n) => n.endsWith('.avatar.json'))) {
+            const result = validateCharacter(JSON.parse(readFileSync(`src/characters/${f}`, 'utf8')))
+            if (result !== true && result?.ok === false) {
+              console.error(f, result)
+              process.exit(1)
+            }
+            console.log('ok', f)
+          }
+          EOF
       # Deliberately not byte-comparing against the committed icons: PNG bytes depend on
       # the platform's zlib, so a diff here would mean "different runner", not "stale".
       - name: Icon generator runs and produces valid PNGs

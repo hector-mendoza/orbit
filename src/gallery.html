@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orbit skins</title>
+    <style>
+      :root {
+        --bg: #121018;
+        --panel: #1a1820;
+        --ink: #f3efe8;
+        --muted: #8f8996;
+        --line: #2a2732;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        padding: 28px;
+      }
+      h1 {
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 22px;
+      }
+      .bento {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        grid-template-rows: 260px 220px 220px;
+        gap: 12px;
+        max-width: 920px;
+      }
+      .tile {
+        position: relative;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      .tile.hero { grid-row: span 2; }
+      .tile.wide { grid-column: span 2; }
+      .host {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      .label {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .label strong {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .label span {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .swatch {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.18);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Orbit looks</h1>
+    <p class="sub">Avatar Lab skins — fixed palette per look (WIP)</p>
+    <div class="bento" id="bento"></div>
+    <script type="module">
+      import { createAvatar } from "./vendor/avatar-web.js";
+      import { SKINS, skinLabel } from "./skins.js";
+
+      const skins = [
+        { id: "planet", size: 200, hero: true },
+        { id: "cat", size: 150 },
+        { id: "ghost", size: 150 },
+        { id: "bloub", size: 140 },
+        { id: "gloop", size: 140 },
+        { id: "spark", size: 150, wide: true },
+      ];
+
+      const bento = document.getElementById("bento");
+
+      for (const skin of skins) {
+        const meta = SKINS[skin.id];
+        const title = skinLabel(skin.id);
+        const tile = document.createElement("div");
+        tile.className = "tile" + (skin.hero ? " hero" : "") + (skin.wide ? " wide" : "");
+        tile.dataset.skin = skin.id;
+
+        const host = document.createElement("div");
+        host.className = "host";
+
+        const label = document.createElement("div");
+        label.className = "label";
+        label.innerHTML = `<strong>${title}</strong><span>${skin.id}</span>`;
+
+        const swatch = document.createElement("div");
+        swatch.className = "swatch";
+
+        tile.append(host, label, swatch);
+        bento.append(tile);
+
+        const character = await fetch(`${meta.file}?v=${Date.now()}`).then((r) => r.json());
+        swatch.style.background = character.colors.body;
+        createAvatar(host, {
+          character,
+          state: "working",
+          size: skin.size,
+          followPointer: true,
+          ariaLabel: title,
+        });
+      }
+    </script>
+  </body>
+</html>

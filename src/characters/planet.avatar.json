@@ -1,0 +1,54 @@
+{
+  "name": "Moony",
+  "body": {
+    "primary": {
+      "type": "sphere",
+      "width": 240,
+      "height": 240,
+      "depth": 240,
+      "roundness": 1
+    },
+    "nodes": []
+  },
+  "colors": {
+    "body": "#3f5f8f",
+    "eyes": "#f6f3ec"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#2a4064",
+      "width": 2,
+      "opacity": 0.35
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 0.85,
+      "height": 1.2,
+      "gap": 1.0,
+      "shiftY": -0.05
+    },
+    "nose": {
+      "enabled": false,
+      "shape": "inverted-triangle",
+      "roundness": 50,
+      "width": 14,
+      "height": 11,
+      "x": 0,
+      "y": 22,
+      "angle": 0
+    },
+    "mouth": {
+      "enabled": false,
+      "shape": "curve",
+      "curve": 45,
+      "width": 20,
+      "height": 6,
+      "x": 0,
+      "y": 35,
+      "angle": 0
+    },
+    "perspective": 1
+  }
+}

@@ -2,11 +2,11 @@
   --glow-color: transparent;
   --glow-strength: 0;
   --dock-scale: 1;
-  --creature-w: 176px;
-  --creature-h: 128px;
-  --glow-size: 132px;
-  --window-w: 190px;
-  --window-h: 152px;
+  --creature-w: 220px;
+  --creature-h: 200px;
+  --glow-size: 190px;
+  --window-w: 248px;
+  --window-h: 236px;
 }
 
 * {
@@ -27,9 +27,9 @@ body {
 }
 
 html.compact {
-  --creature-w: 132px;
-  --creature-h: 96px;
-  --glow-size: 98px;
+  --creature-w: 168px;
+  --creature-h: 152px;
+  --glow-size: 144px;
 }
 
 #stage {
@@ -75,54 +75,71 @@ html.compact {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--glow-color) 55%, transparent) 0%,
-    color-mix(in srgb, var(--glow-color) 22%, transparent) 42%,
-    transparent 68%
+    color-mix(in srgb, var(--glow-color) 28%, transparent) 0%,
+    color-mix(in srgb, var(--glow-color) 10%, transparent) 46%,
+    transparent 72%
   );
   opacity: var(--glow-strength);
   transition: opacity 400ms ease, background 400ms ease, width 220ms ease, height 220ms ease;
   pointer-events: none;
 }
 
-#orb {
+#avatar-host {
   position: relative;
+  width: var(--creature-w);
+  height: var(--creature-h);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+  transition: width 220ms ease, height 220ms ease;
+}
+
+#avatar-host .bs-avatar,
+#avatar-host .orbit-avatar {
+  display: grid !important;
+  place-items: center;
+  line-height: 0;
+}
+
+#avatar-host svg {
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(18, 16, 22, 0.28));
+}
+
+#confetti {
+  position: absolute;
+  inset: 0;
   width: var(--creature-w);
   height: var(--creature-h);
   image-rendering: pixelated;
   pointer-events: none;
-  transition: width 220ms ease, height 220ms ease;
+  z-index: 2;
 }
 
 #hud {
-  margin-top: -30px;
+  margin-top: -22px;
   display: flex;
   align-items: baseline;
   gap: 5px;
   max-width: 92%;
-  padding: 3px 9px 4px;
+  padding: 3px 10px 4px;
   border-radius: 999px;
-  background: rgba(22, 20, 28, 0.82);
-  border: 1px solid color-mix(in srgb, var(--glow-color) 35%, transparent);
+  background: rgba(22, 20, 28, 0.72);
+  border: 1px solid color-mix(in srgb, var(--glow-color) 22%, transparent);
   pointer-events: none;
   flex: none;
   z-index: 2;
   transition: opacity 220ms ease;
 }
 
-html.compact #hud {
-  margin-top: -18px;
-  padding: 2px 7px 3px;
-  gap: 4px;
-}
-
-html.compact.hide-project #hud {
-  /* Shorter pill needs less pull-up or it sits on the creature. */
-  margin-top: -12px;
-}
-
-html.hide-project #project,
-html.hide-project #dot {
+#hud[hidden] {
   display: none;
+}
+
+html.compact #hud {
+  margin-top: -14px;
+  padding: 2px 8px 3px;
 }
 
 #stage.docked #hud {
@@ -133,45 +150,15 @@ html.hide-project #dot {
   opacity: 0.85;
 }
 
-#project {
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  color: #f7f3ec;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.compact #project {
-  font-size: 9px;
-}
-
-#dot {
-  font-size: 10px;
-  color: rgba(247, 243, 236, 0.4);
-}
-
 #state {
   font-size: 9px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--glow-color) 85%, #f7f3ec);
+  color: color-mix(in srgb, var(--glow-color) 55%, #f7f3ec);
 }
 
 html.compact #state {
-  font-size: 8px;
-}
-
-#tokens {
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: rgba(247, 243, 236, 0.45);
-  white-space: nowrap;
-}
-
-html.compact #tokens {
   font-size: 8px;
 }
 
@@ -179,7 +166,7 @@ html.compact #tokens {
   #glow,
   #stage,
   #creature,
-  #orb,
+  #avatar-host,
   #hud {
     transition: none;
   }

@@ -1,0 +1,197 @@
+{
+  "name": "Ink",
+  "body": {
+    "primary": {
+      "type": "sphere",
+      "width": 168,
+      "height": 168,
+      "depth": 168,
+      "roundness": 1
+    },
+    "nodes": [
+      {
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 96,
+          "height": 88,
+          "depth": 90,
+          "roundness": 1
+        },
+        "position": [
+          -62,
+          8,
+          -12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 108,
+          "height": 92,
+          "depth": 96,
+          "roundness": 1
+        },
+        "position": [
+          58,
+          14,
+          -8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 90,
+          "height": 82,
+          "depth": 86,
+          "roundness": 1
+        },
+        "position": [
+          18,
+          -52,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 74,
+          "height": 70,
+          "depth": 72,
+          "roundness": 1
+        },
+        "position": [
+          -28,
+          -48,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 82,
+          "height": 70,
+          "depth": 78,
+          "roundness": 1
+        },
+        "position": [
+          8,
+          58,
+          16
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "color": "#4a566a",
+        "followsHead": false,
+        "surface": {
+          "type": "sphere",
+          "width": 48,
+          "height": 36,
+          "depth": 40,
+          "roundness": 1
+        },
+        "position": [
+          -88,
+          64,
+          -40
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "color": "#4a566a",
+        "followsHead": false,
+        "surface": {
+          "type": "sphere",
+          "width": 36,
+          "height": 28,
+          "depth": 30,
+          "roundness": 1
+        },
+        "position": [
+          96,
+          52,
+          -36
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "colors": {
+    "body": "#3a4558",
+    "eyes": "#f8f5ef"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#b0bccd",
+      "width": 3.5,
+      "opacity": 0.78
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 0.72,
+      "height": 1.45,
+      "gap": 0.95,
+      "shiftY": -0.02
+    },
+    "nose": {
+      "enabled": false,
+      "shape": "inverted-triangle",
+      "roundness": 50,
+      "width": 14,
+      "height": 11,
+      "x": 0,
+      "y": 22,
+      "angle": 0
+    },
+    "mouth": {
+      "enabled": false,
+      "shape": "curve",
+      "curve": 45,
+      "width": 20,
+      "height": 6,
+      "x": 0,
+      "y": 35,
+      "angle": 0
+    },
+    "perspective": 1.25
+  }
+}

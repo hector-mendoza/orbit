@@ -7,8 +7,9 @@ a new creature is genuinely easy.
 
 ```bash
 npm install
-npm run install-hooks    # Claude Code + Cursor hooks (backs up settings first)
-npm run test:status      # status writer unit tests
+npm run vendor:avatar   # rebuilds src/vendor/avatar-web.js if the package version changed
+npm run install-hooks   # Claude Code + Cursor hooks (backs up settings first)
+npm run test:status     # status writer unit tests
 npm run dev
 ```
 
@@ -25,10 +26,9 @@ npm run preview     # serves src/ on :4317
 ```
 
 - `?state=waiting` — pin a state instead of cycling
-- `?skin=cat` — pin a skin
-- `?tokens=25000000` — pin a token count, to check growth scaling
-- `proto-growth.html` — every skin across the whole growth curve at once
-- `proto-<name>.html` — one skin, all four states side by side
+- `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`)
+
+Move the pointer over the preview: every skin follows it (`followPointer`).
 
 Only reach for `npm run dev` once it looks right in the browser, to confirm it behaves in
 a real transparent always-on-top window.
@@ -36,56 +36,61 @@ a real transparent always-on-top window.
 ## Before opening a PR
 
 ```bash
-npm run lint:rust                     # fmt + clippy, both enforced in CI
-for f in src/*.js; do node --check "$f"; done
+npm run lint:rust
+npm run check:js
+for f in src/characters/*.avatar.json; do
+  node --input-type=module -e "import { validateCharacter } from '@bible-strong/avatar-core'; import { readFileSync } from 'fs'; const v = validateCharacter(JSON.parse(readFileSync(process.argv[1],'utf8'))); if (v !== true && v?.ok === false) { console.error(process.argv[1], v); process.exit(1); } console.log('ok', process.argv[1])" "$f"
+done
 ```
 
-CI runs those plus `shellcheck --severity=error` on the scripts. There is no test suite:
-this is a visual widget with no bundler, so **the automated gates only check that code
-parses and compiles**. Verifying that it *looks and behaves* right is manual — say what
+CI runs parse/compile checks. Verifying that it *looks and behaves* right is manual — say what
 you checked in the PR, and attach a screenshot or recording for anything visual.
 
-Please check all four states (`working`, `waiting`, `done`, `idle`). It's easy to fix one
-state and break another, since they share the same pose and shading code.
+Please check all four Orbit states (`working`, `waiting`, `done`, `idle`). They map onto
+Avatar Lab catalogue states in `src/config.js` (`AVATAR_STATE`).
 
 ## Adding a skin
 
-A skin is one file that registers itself into `SKINS` and exposes two things:
+A skin is one `.avatar.json` character plus three registrations:
 
-```js
-SKINS.myskin = {
-  label: "My skin",              // shown in the tray
-  burstOrigin: (scale) => [x, y], // where confetti launches from
-  draw(ctx, cfg, state, now, dt, pose) { /* ... */ },
-};
+1. `src/characters/<id>.avatar.json` — body, colours, face (see the [character authoring guide](https://avatars.bible-strong.app/character-authoring.md))
+2. an entry in `SKINS` / `SKIN_ORDER` in `src/skins.js`
+3. the `SKINS` array in `src-tauri/src/lib.rs` (tray menu)
+
+Everything else — status polling, confetti, glow, click/drag, pointer gaze — you get for free
+from `orb.js`.
+
+Validate the character before committing:
+
+```bash
+node --input-type=module -e "
+import { validateCharacter } from '@bible-strong/avatar-core';
+import { readFileSync } from 'fs';
+console.log(validateCharacter(JSON.parse(readFileSync('src/characters/YOUR.avatar.json','utf8'))));
+"
 ```
 
-Everything else — the state machine, growth scaling, confetti, the glow, click/drag — you
-get for free. `render-core.js` provides pixel primitives, the three-tone shading, faces,
-and the shared per-state motion (`basePose`), so skins stay visually consistent.
-
-Register it in three places:
-1. a `<script>` tag in `src/index.html`
-2. `SKIN_ORDER` in `src/orb.js` (right-click cycle order)
-3. the `SKINS` array in `src-tauri/src/lib.rs` (tray menu)
+You can draft shapes in the [Avatar Lab Studio](https://avatars.bible-strong.app/) and export,
+or hand-write JSON. Prefer silhouettes that stay clear at the default desktop size.
 
 ### What makes a good skin
 
-- **One moving feature that signals state without colour.** A moon's orbit speed, a cat's
-  ears, a ghost's hem. Colour alone doesn't read from across the room, and it excludes
-  colourblind users. This is the single most important constraint.
-- **It has to survive being small.** Growth scales the creature down to ~34% of full size.
-  Pixel art doesn't scale smoothly — below a certain size a face has to *lose detail*
-  rather than shrink. See `drawFaceSized`, and how the planet drops its surface patches.
-- **Respect `pose.scale`.** Every dimension should derive from it, or your skin will be the
-  wrong size for everyone but you.
+- **A silhouette you can name without colour.** Ears, a moon, a drip, a trail — something that
+  still reads when the state glow is grey.
+- **It has to survive being small.** Growth scales the host down to ~34% via CSS.
+- **Keep resting geometry inside about ±130** of the Avatar Lab view box (−150…150), so clips
+  that stretch and hop do not clip badly in the small window.
+- **Don't feel generic.** Distinct palette, outline, and parts — avoid a lone tinted sphere.
 
-### Pixel or smooth?
+## Avatar runtime
 
-Skins default to pixel art: they draw into a low-resolution offscreen buffer that gets
-nearest-neighbour upscaled. Set `smooth: true` (as `bloub` does) to be drawn directly onto
-the visible canvas at device resolution instead, for vector shapes and antialiasing. Don't
-mix approaches within one skin — a smooth body with pixel-stepped details looks like a bug.
+Orbit vendors `@bible-strong/avatar-web` into `src/vendor/avatar-web.js` so the Tauri app and
+the no-bundler preview both load a single ESM file. After bumping the dependency:
+
+```bash
+npm install @bible-strong/avatar-web@latest
+npm run vendor:avatar
+```
 
 ## Touching the hook script
 
@@ -143,7 +148,4 @@ the tag and the bundle version should agree.
 
 - Match the surrounding code; there's no linter for the JS beyond a parse check.
 - Comment the *why*, especially where a value was calibrated or a naive approach failed.
-  Much of this code has non-obvious constraints (confetti arc height is bounded by canvas
-  headroom; the moon's orbit must clear the planet's silhouette) and those comments are
-  what stop someone "simplifying" them back into bugs.
 - Rust is `cargo fmt` default, clippy-clean under `-D warnings`.

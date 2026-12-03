@@ -27,7 +27,7 @@ body:
     id: skin
     attributes:
       label: Which skin
-      options: ["planet", "cat", "ghost", "bloub", "all of them", "not skin-specific"]
+      options: ["planet (Moony)", "cat (Loaf)", "ghost (Boo)", "bloub (Ink)", "gloop (Jelly)", "spark (Spark)", "all of them", "not skin-specific"]
     validations:
       required: true
   - type: dropdown

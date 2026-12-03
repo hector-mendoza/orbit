@@ -1,10 +1,10 @@
 # Auto-applied to PRs by .github/workflows/labeler.yml, based on which files changed.
 skin:
   - changed-files:
-      - any-glob-to-any-file: "src/skin-*.js"
+      - any-glob-to-any-file: ["src/characters/**", "src/skins.js"]
 renderer:
   - changed-files:
-      - any-glob-to-any-file: ["src/render-core.js", "src/orb.js", "src/config.js"]
+      - any-glob-to-any-file: ["src/orb.js", "src/config.js", "src/confetti.js", "src/vendor/**", "src/styles.css", "src/index.html"]
 tauri:
   - changed-files:
       - any-glob-to-any-file: ["src-tauri/**"]
@@ -14,9 +14,6 @@ hooks:
 icons:
   - changed-files:
       - any-glob-to-any-file: ["scripts/gen-icons.mjs", "src-tauri/icons/**"]
-prototypes:
-  - changed-files:
-      - any-glob-to-any-file: ["src/proto-*"]
 documentation:
   - changed-files:
       - any-glob-to-any-file: ["**/*.md"]

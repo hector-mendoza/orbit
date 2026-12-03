@@ -10,14 +10,13 @@ use tauri::{
 use tauri_plugin_autostart::ManagerExt;
 
 /// Skins the window can render, in the order the tray menu lists them.
-const SKINS: [(&str, &str); 7] = [
-    ("planet", "Planet + moon"),
-    ("cat", "Cat loaf"),
-    ("ghost", "Ghost"),
-    ("bloub", "Bloub (ink)"),
-    ("gloop", "Gloop (slime)"),
-    ("spark", "Spark (star)"),
-    ("wisp", "Wisp (spirit)"),
+const SKINS: [(&str, &str); 6] = [
+    ("planet", "Moony"),
+    ("cat", "Loaf"),
+    ("ghost", "Boo"),
+    ("bloub", "Ink"),
+    ("gloop", "Jelly"),
+    ("spark", "Spark"),
 ];
 const DEFAULT_SKIN: &str = "planet";
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";

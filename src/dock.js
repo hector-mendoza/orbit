@@ -10,10 +10,10 @@ const DOCK = {
   peekPx: 36,
   dockScale: 0.55,
   hoverScale: 0.85,
-  normalW: 190,
-  normalH: 152,
-  compactW: 148,
-  compactH: 118,
+  normalW: 248,
+  normalH: 236,
+  compactW: 196,
+  compactH: 186,
 };
 
 /** @typedef {"none"|"left"|"right"|"top"|"bottom"|"top-left"|"top-right"|"bottom-left"|"bottom-right"} DockEdge */
