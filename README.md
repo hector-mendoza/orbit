@@ -49,7 +49,7 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Seven Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Puff — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa/Brasa).
+- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — procedural SVG characters that follow your cursor (Spanish OS gets Luni/Michi/Nube/Tinta/Gomi/Chispa). Puff/wisp removed for now (WIP).
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
@@ -148,7 +148,7 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Key | Default | Purpose |
 | --- | ------- | ------- |
-| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`/`wisp`) |
+| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`) |
 | `compact` | `false` | Smaller window |
 | `dock_edge` | `none` | Snap to screen edge |
 | `editor` | *(auto)* | App name/binary for click-to-open |

@@ -1,6 +1,6 @@
 /* Skin catalogue — each look is a Bible Strong Avatar Lab character file. */
 
-export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "wisp"];
+export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark"];
 
 /** Display names: English by default, Spanish when the OS/UI language is `es`. */
 export const SKINS = {
@@ -27,10 +27,6 @@ export const SKINS = {
   spark: {
     label: { en: "Spark", es: "Chispa" },
     file: "characters/spark.avatar.json",
-  },
-  wisp: {
-    label: { en: "Puff", es: "Brasa" },
-    file: "characters/wisp.avatar.json",
   },
 };
 

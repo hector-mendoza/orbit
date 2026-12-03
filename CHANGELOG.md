@@ -8,14 +8,14 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 - **Avatar Lab skins** — every look is now a procedural SVG character from
   [@bible-strong/avatar-web](https://github.com/smontlouis/bible-strong-avatar-lab), with
-  distinctive silhouettes (Moony, Loaf, Boo, Ink, Jelly, Spark, Puff). Heads follow the
+  distinctive silhouettes (Moony, Loaf, Boo, Ink, Jelly, Spark). Heads follow the
   pointer. Orbit states map onto the shared catalogue (`working` / `waiting` / `happy` /
   `sleeping`).
 - **Larger avatar**, muted glow, and no token-based growth. HUD only shows **working** while
   an agent is working (no project name / token readout).
 - Display names follow the OS language (English by default; Spanish labels when `es`).
-- Moony / Boo / Jelly / Puff redesigned; Ink kept but without face circles; Spark stays a
-  starburst; Loaf kept.
+- Moony simplified to a clean planet circle; Boo / Jelly redesigned; Ink kept without face
+  circles; Spark stays a starburst; Loaf kept. Puff (`wisp`) removed for now (WIP).
 
 ## [0.2.0] - 2026-11-22
 

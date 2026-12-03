@@ -26,7 +26,7 @@ npm run preview     # serves src/ on :4317
 ```
 
 - `?state=waiting` — pin a state instead of cycling
-- `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`, `wisp`)
+- `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`)
 
 Move the pointer over the preview: every skin follows it (`followPointer`).
 
