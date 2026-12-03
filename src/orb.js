@@ -19,7 +19,7 @@ import {
   VALID_STATES,
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
-import { SKIN_ORDER, SKINS } from "./skins.js";
+import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 
 // ---------------------------------------------------------------- canvas setup
 
@@ -65,7 +65,7 @@ function mountAvatar(character, state) {
     state: AVATAR_STATE[state] ?? "idle",
     size: AVATAR_SIZE,
     followPointer: true,
-    ariaLabel: SKINS[skinName]?.label ?? "Orbit",
+    ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
 }

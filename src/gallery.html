@@ -93,20 +93,23 @@
     <div class="bento" id="bento"></div>
     <script type="module">
       import { createAvatar } from "./vendor/avatar-web.js";
+      import { SKINS, skinLabel } from "./skins.js";
 
       const skins = [
-        { id: "planet", label: "Luni", file: "characters/planet.avatar.json", size: 200, hero: true },
-        { id: "cat", label: "Michi", file: "characters/cat.avatar.json", size: 150 },
-        { id: "ghost", label: "Nube", file: "characters/ghost.avatar.json", size: 150 },
-        { id: "bloub", label: "Tinta", file: "characters/bloub.avatar.json", size: 140 },
-        { id: "gloop", label: "Gomi", file: "characters/gloop.avatar.json", size: 140 },
-        { id: "spark", label: "Chispa", file: "characters/spark.avatar.json", size: 150, wide: true },
-        { id: "wisp", label: "Brasa", file: "characters/wisp.avatar.json", size: 150 },
+        { id: "planet", size: 200, hero: true },
+        { id: "cat", size: 150 },
+        { id: "ghost", size: 150 },
+        { id: "bloub", size: 140 },
+        { id: "gloop", size: 140 },
+        { id: "spark", size: 150, wide: true },
+        { id: "wisp", size: 150 },
       ];
 
       const bento = document.getElementById("bento");
 
       for (const skin of skins) {
+        const meta = SKINS[skin.id];
+        const title = skinLabel(skin.id);
         const tile = document.createElement("div");
         tile.className = "tile" + (skin.hero ? " hero" : "") + (skin.wide ? " wide" : "");
         tile.dataset.skin = skin.id;
@@ -116,7 +119,7 @@
 
         const label = document.createElement("div");
         label.className = "label";
-        label.innerHTML = `<strong>${skin.label}</strong><span>${skin.id}</span>`;
+        label.innerHTML = `<strong>${title}</strong><span>${skin.id}</span>`;
 
         const swatch = document.createElement("div");
         swatch.className = "swatch";
@@ -124,14 +127,14 @@
         tile.append(host, label, swatch);
         bento.append(tile);
 
-        const character = await fetch(`${skin.file}?v=${Date.now()}`).then((r) => r.json());
+        const character = await fetch(`${meta.file}?v=${Date.now()}`).then((r) => r.json());
         swatch.style.background = character.colors.body;
         createAvatar(host, {
           character,
           state: "working",
           size: skin.size,
           followPointer: true,
-          ariaLabel: skin.label,
+          ariaLabel: title,
         });
       }
     </script>

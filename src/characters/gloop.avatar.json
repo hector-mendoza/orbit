@@ -1,34 +1,49 @@
 {
-  "name": "Gomi",
+  "name": "Jelly",
   "body": {
     "primary": {
-      "type": "cone",
-      "width": 220,
-      "height": 240,
-      "depth": 200,
-      "roundness": 0,
-      "tipRoundness": 1.4,
-      "baseRoundness": 1.1,
-      "morphRoundness": 1.15
+      "type": "cube",
+      "width": 188,
+      "height": 188,
+      "depth": 168,
+      "roundness": 1.15
     },
     "nodes": [
       {
-        "color": "#6ec87a",
+        "color": "#f7a8c0",
         "followsHead": true,
         "surface": {
-          "type": "cone",
-          "width": 42,
-          "height": 70,
-          "depth": 38,
-          "roundness": 0,
-          "tipRoundness": 1.6,
-          "baseRoundness": 0.9,
-          "morphRoundness": 0.8
+          "type": "sphere",
+          "width": 52,
+          "height": 40,
+          "depth": 36,
+          "roundness": 1
         },
         "position": [
-          -48,
-          118,
+          0,
+          -92,
           20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "color": "#f7a8c0",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 36,
+          "height": 28,
+          "depth": 26,
+          "roundness": 1
+        },
+        "position": [
+          -28,
+          -108,
+          12
         ],
         "rotation": [
           0,
@@ -37,94 +52,67 @@
         ]
       },
       {
-        "color": "#6ec87a",
-        "followsHead": true,
-        "surface": {
-          "type": "cone",
-          "width": 34,
-          "height": 58,
-          "depth": 30,
-          "roundness": 0,
-          "tipRoundness": 1.6,
-          "baseRoundness": 0.9,
-          "morphRoundness": 0.8
-        },
-        "position": [
-          36,
-          124,
-          18
-        ],
-        "rotation": [
-          0,
-          0,
-          10
-        ]
-      },
-      {
-        "color": "#6ec87a",
-        "followsHead": true,
-        "surface": {
-          "type": "cone",
-          "width": 28,
-          "height": 48,
-          "depth": 26,
-          "roundness": 0,
-          "tipRoundness": 1.5,
-          "baseRoundness": 0.85,
-          "morphRoundness": 0.7
-        },
-        "position": [
-          8,
-          132,
-          8
-        ],
-        "rotation": [
-          0,
-          0,
-          2
-        ]
-      },
-      {
-        "color": "#c2f0c8",
+        "color": "#f7a8c0",
         "followsHead": true,
         "surface": {
           "type": "sphere",
-          "width": 56,
-          "height": 40,
-          "depth": 34,
+          "width": 36,
+          "height": 28,
+          "depth": 26,
           "roundness": 1
         },
         "position": [
-          -28,
-          -48,
-          72
+          28,
+          -108,
+          12
         ],
         "rotation": [
-          20,
-          -15,
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "color": "#e8789a",
+        "followsHead": false,
+        "surface": {
+          "type": "sphere",
+          "width": 70,
+          "height": 28,
+          "depth": 70,
+          "roundness": 1
+        },
+        "position": [
+          0,
+          108,
+          -8
+        ],
+        "rotation": [
+          0,
+          0,
           0
         ]
       }
     ]
   },
   "colors": {
-    "body": "#8ed89a",
-    "eyes": "#243828"
+    "body": "#f48aab",
+    "eyes": "#4a2434"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#4a7a52",
+      "color": "#c45a7a",
       "width": 2.5,
-      "opacity": 0.42
+      "opacity": 0.45
     }
   },
   "face": {
     "eyes": {
-      "width": 0.95,
-      "height": 1.1,
+      "width": 0.9,
+      "height": 1.05,
       "gap": 1.12,
-      "shiftY": -0.06
+      "shiftY": 0.02
     },
     "nose": {
       "enabled": false,
@@ -139,13 +127,13 @@
     "mouth": {
       "enabled": true,
       "shape": "curve",
-      "curve": 55,
-      "width": 26,
-      "height": 7,
+      "curve": 48,
+      "width": 22,
+      "height": 6,
       "x": 0,
       "y": 40,
       "angle": 0
     },
-    "perspective": 1.1
+    "perspective": 1.05
   }
 }

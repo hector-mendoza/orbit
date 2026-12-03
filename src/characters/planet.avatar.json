@@ -1,76 +1,60 @@
 {
-  "name": "Luni",
+  "name": "Moony",
   "body": {
     "primary": {
-      "type": "sphere",
+      "type": "mickey",
       "width": 210,
-      "height": 210,
-      "depth": 210,
+      "height": 200,
+      "depth": 150,
       "roundness": 1
     },
     "nodes": [
       {
-        "color": "#f3ead8",
+        "color": "#f2e6c8",
         "followsHead": false,
         "surface": {
           "type": "sphere",
-          "width": 72,
-          "height": 72,
-          "depth": 48,
+          "width": 64,
+          "height": 64,
+          "depth": 40,
           "roundness": 1
         },
-        "position": [
-          108,
-          -62,
-          -28
-        ],
-        "rotation": [
-          12,
-          -18,
-          8
-        ]
+        "position": [118, 18, -36],
+        "rotation": [8, -20, 12]
       },
       {
-        "color": "#d4c4a4",
+        "color": "#d8c49a",
         "followsHead": false,
         "surface": {
           "type": "sphere",
-          "width": 38,
-          "height": 38,
-          "depth": 26,
+          "width": 28,
+          "height": 28,
+          "depth": 20,
           "roundness": 1
         },
-        "position": [
-          128,
-          -28,
-          -40
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ]
+        "position": [148, 42, -48],
+        "rotation": [0, 0, 0]
       }
     ]
   },
   "colors": {
-    "body": "#3d5478",
-    "eyes": "#f6f1e8"
+    "body": "#4a6a9a",
+    "eyes": "#f7f2ea"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#2a3a55",
+      "color": "#2e4468",
       "width": 2.5,
-      "opacity": 0.45
+      "opacity": 0.42
     }
   },
   "face": {
     "eyes": {
-      "width": 0.92,
-      "height": 1.18,
-      "gap": 1.08,
-      "shiftY": -0.08
+      "width": 0.88,
+      "height": 1.15,
+      "gap": 1.05,
+      "shiftY": -0.04
     },
     "nose": {
       "enabled": false,
@@ -83,15 +67,15 @@
       "angle": 0
     },
     "mouth": {
-      "enabled": false,
+      "enabled": true,
       "shape": "curve",
-      "curve": 45,
-      "width": 20,
-      "height": 6,
+      "curve": 32,
+      "width": 18,
+      "height": 4,
       "x": 0,
-      "y": 35,
+      "y": 40,
       "angle": 0
     },
-    "perspective": 1.15
+    "perspective": 1.1
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "Tinta",
+  "name": "Ink",
   "body": {
     "primary": {
       "type": "sphere",
@@ -148,27 +148,6 @@
         "rotation": [
           0,
           0,
-          0
-        ]
-      },
-      {
-        "color": "#6d7d96",
-        "followsHead": true,
-        "surface": {
-          "type": "sphere",
-          "width": 52,
-          "height": 38,
-          "depth": 30,
-          "roundness": 1
-        },
-        "position": [
-          -30,
-          -42,
-          78
-        ],
-        "rotation": [
-          18,
-          -12,
           0
         ]
       }

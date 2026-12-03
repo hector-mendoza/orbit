@@ -2,33 +2,45 @@
 
 export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "wisp"];
 
+/** Display names: English by default, Spanish when the OS/UI language is `es`. */
 export const SKINS = {
   planet: {
-    label: "Luni",
+    label: { en: "Moony", es: "Luni" },
     file: "characters/planet.avatar.json",
   },
   cat: {
-    label: "Michi",
+    label: { en: "Loaf", es: "Michi" },
     file: "characters/cat.avatar.json",
   },
   ghost: {
-    label: "Nube",
+    label: { en: "Boo", es: "Nube" },
     file: "characters/ghost.avatar.json",
   },
   bloub: {
-    label: "Tinta",
+    label: { en: "Ink", es: "Tinta" },
     file: "characters/bloub.avatar.json",
   },
   gloop: {
-    label: "Gomi",
+    label: { en: "Jelly", es: "Gomi" },
     file: "characters/gloop.avatar.json",
   },
   spark: {
-    label: "Chispa",
+    label: { en: "Spark", es: "Chispa" },
     file: "characters/spark.avatar.json",
   },
   wisp: {
-    label: "Brasa",
+    label: { en: "Puff", es: "Brasa" },
     file: "characters/wisp.avatar.json",
   },
 };
+
+/** Resolve a skin's display name from the host language. */
+export function skinLabel(skinOrId) {
+  const skin = typeof skinOrId === "string" ? SKINS[skinOrId] : skinOrId;
+  if (!skin) return "Orbit";
+  const lang = (typeof navigator !== "undefined" && navigator.language) || "en";
+  const isEs = String(lang).toLowerCase().startsWith("es");
+  const labels = skin.label;
+  if (typeof labels === "string") return labels;
+  return (isEs ? labels.es : labels.en) || labels.en || "Orbit";
+}
