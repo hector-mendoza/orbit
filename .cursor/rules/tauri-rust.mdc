@@ -1,0 +1,14 @@
+---
+description: Tauri / Rust shell conventions for Orbit
+globs: src-tauri/**/*.{rs,toml,json}
+---
+
+# Tauri / Rust
+
+- Tray-only accessory app (`ActivationPolicy::Accessory` on macOS). No dock icon.
+- Commands go through `invoke_handler` in `src/lib.rs`. Keep IPC surface minimal.
+- Status merge: freshest timestamp across `~/.claude-orb/sources/*.json` and legacy `status.json`.
+- Config keys in `~/.claude-orb/config.json` (`skin`, `compact`, `dock_edge`, `editor`).
+- Tray skin labels must stay in sync with `src/skins.js` ids (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`).
+- `cargo fmt` + `cargo clippy --all-targets -- -D warnings` before claiming Rust done.
+- Window size/transparency settings live in `tauri.conf.json`; keep CSP tight.

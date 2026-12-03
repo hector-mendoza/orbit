@@ -1,0 +1,14 @@
+---
+description: Frontend orb / dock / skin renderer conventions
+globs: src/**/*.{js,html,css}
+---
+
+# Frontend pet
+
+- Entry points: `index.html` + `orb.js` (lifecycle, HUD, input); `dock.js` (edge snap, compact).
+- States live in `config.js` (`VALID_STATES`, `AVATAR_STATE`, glow). Keep HUD working-only.
+- Skins are Avatar Lab characters loaded via vendored `src/vendor/avatar-web.js` — do not import the npm package from the webview.
+- Pointer gaze: every skin uses `followPointer`; preserve it when editing `orb.js` / skins.
+- Compact sizes: default 248×236, compact 196×186 (`dock.js` / `tauri.conf.json`). Test both.
+- No cards/dashboards in the orb chrome; keep the transparent stage minimal.
+- Parse-check JS with `npm run check:js`. Gallery: `src/gallery.html` via `npm run gallery`.

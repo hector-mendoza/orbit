@@ -326,20 +326,6 @@ fn set_compact(app: tauri::AppHandle, enabled: bool) {
 }
 
 #[tauri::command]
-fn get_hide_project() -> bool {
-    read_bool("hide_project", false)
-}
-
-#[tauri::command]
-fn set_hide_project(app: tauri::AppHandle, enabled: bool) {
-    if read_bool("hide_project", false) == enabled {
-        return;
-    }
-    write_config_key("hide_project", serde_json::Value::Bool(enabled));
-    let _ = app.emit("hide-project-changed", enabled);
-}
-
-#[tauri::command]
 fn get_dock_edge() -> String {
     read_dock_edge()
 }
@@ -426,8 +412,6 @@ pub fn run() {
             open_project,
             get_compact,
             set_compact,
-            get_hide_project,
-            set_hide_project,
             get_dock_edge,
             set_dock_edge,
             quit
@@ -481,16 +465,6 @@ pub fn run() {
                 None::<&str>,
             )?;
 
-            let hide_project_on = read_bool("hide_project", false);
-            let hide_project_item = CheckMenuItem::with_id(
-                app,
-                "hide-project",
-                "Hide project name",
-                true,
-                hide_project_on,
-                None::<&str>,
-            )?;
-
             let show = MenuItem::with_id(app, "toggle-visible", "Hide orb", true, None::<&str>)?;
             let coffee = MenuItem::with_id(app, "coffee", "Buy me a coffee", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit Orbit", true, None::<&str>)?;
@@ -502,7 +476,6 @@ pub fn run() {
                     &skin_menu,
                     &sep,
                     &compact_item,
-                    &hide_project_item,
                     &login_item,
                     &show,
                     &sep_support,
@@ -515,7 +488,6 @@ pub fn run() {
 
             let login_toggle = login_item.clone();
             let compact_toggle = compact_item.clone();
-            let hide_project_toggle = hide_project_item.clone();
             let show_toggle = show.clone();
             let mut tray = TrayIconBuilder::new()
                 .icon_as_template(true)
@@ -543,12 +515,6 @@ pub fn run() {
                             let next = !currently;
                             set_compact(app.clone(), next);
                             let _ = compact_toggle.set_checked(next);
-                        }
-                        "hide-project" => {
-                            let currently = read_bool("hide_project", false);
-                            let next = !currently;
-                            set_hide_project(app.clone(), next);
-                            let _ = hide_project_toggle.set_checked(next);
                         }
                         "quit" => app.exit(0),
                         "coffee" => open_support_url(),
