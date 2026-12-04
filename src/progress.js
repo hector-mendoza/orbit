@@ -5,6 +5,7 @@ export const DEFAULT_PROGRESS = Object.freeze({
   active_ms: 0,
   skins_tried: [],
   seen_unlocks: [],
+  last_done_key: "",
 });
 
 export function normalizeProgress(raw) {
@@ -34,11 +35,15 @@ export function normalizeProgress(raw) {
     seen_unlocks.push(item);
   }
 
+  const last_done_key =
+    typeof raw.last_done_key === "string" ? raw.last_done_key : "";
+
   return {
     sessions_done: Number.isFinite(sessions) && sessions > 0 ? Math.floor(sessions) : 0,
     active_ms: Number.isFinite(active) && active > 0 ? Math.floor(active) : 0,
     skins_tried,
     seen_unlocks,
+    last_done_key,
   };
 }
 
@@ -96,6 +101,16 @@ export function createProgressStore(io) {
     incrementSessions() {
       return mutate((p) => {
         p.sessions_done += 1;
+        return p;
+      });
+    },
+    /** Count one completed session and remember the status event key (no double-count on restart). */
+    recordSessionDone(eventKey) {
+      return mutate((p) => {
+        p.sessions_done += 1;
+        if (typeof eventKey === "string" && eventKey) {
+          p.last_done_key = eventKey;
+        }
         return p;
       });
     },

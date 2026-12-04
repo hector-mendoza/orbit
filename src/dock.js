@@ -498,9 +498,19 @@ function handleDockClick(onNormalClick) {
   return onNormalClick();
 }
 
+/** Tray / Look studio: pull the orb on-screen when tucked at an edge. */
+function revealForStudio() {
+  if (dockEdge === "none" || dockExpanded) return;
+  dockExpanded = true;
+  dockHovered = false;
+  applyDockClasses();
+  void undock(true);
+}
+
 window.OrbitDock = {
   initDock,
   handleDockClick,
+  revealForStudio,
   setCompact,
   pinToEdge,
   notifyDragStarted,

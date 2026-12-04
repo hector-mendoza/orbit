@@ -127,6 +127,21 @@ html.compact {
   }
 }
 
+.orbit-cosmetic-tint {
+  position: absolute;
+  inset: 8% 6%;
+  pointer-events: none;
+  z-index: 2;
+  line-height: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+
+.orbit-cosmetic-tint svg {
+  display: block;
+}
+
 .orbit-cosmetic-accessory {
   position: absolute;
   top: 2%;
@@ -137,7 +152,7 @@ html.compact {
   pointer-events: none;
   z-index: 3;
   line-height: 0;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+  /* Solid SVG strokes only — no filter on transparent WKWebView layers. */
 }
 
 html.compact .orbit-cosmetic-accessory {
