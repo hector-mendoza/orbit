@@ -19,7 +19,7 @@
         },
         "position": [-74, -64, -20],
         "rotation": [0, 0, 22],
-        "color": "#4fab91"
+        "color": "#b69cf2"
       },
       {
         "surface": {
@@ -31,18 +31,18 @@
         },
         "position": [74, -64, -20],
         "rotation": [0, 0, -22],
-        "color": "#4fab91"
+        "color": "#b69cf2"
       }
     ]
   },
   "colors": {
-    "body": "#a0dabc",
-    "eyes": "#163c37"
+    "body": "#8b72cf",
+    "eyes": "#1f1638"
   },
   "style": {
     "outline": {
       "enabled": true,
-      "color": "#3c816c",
+      "color": "#4f3b86",
       "width": 2,
       "opacity": 0.75
     }
