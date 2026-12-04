@@ -10,12 +10,15 @@ npm install
 npm run preview          # http://localhost:4317 — browser loop for UI
 npm run gallery          # same server; open /gallery.html
 npm run vendor:avatar    # rebuild src/vendor/avatar-web.js after package bumps
+npm run cosmetics:blender # Blender → hat PNG sprites + GLB (needs `blender` on PATH)
 npm run test:status      # python status-writer tests
 npm run check:js         # node --check on src/*.js and scripts/*.mjs
 npm run lint:rust        # fmt + clippy -D warnings
 npm run install-hooks    # Claude Code + Cursor hooks
 npm run dev / build      # Tauri
 ```
+
+Look-studio hat art: see `docs/blender-cosmetics.md`.
 
 ## Architecture
 
