@@ -22,7 +22,7 @@
     "check:geometry": "node scripts/check-window-geometry.mjs",
     "check:webview": "node scripts/check-webview.mjs",
     "check:removed": "node scripts/check-removed-features.mjs",
-    "test:unlock": "node --test tests/unlock-engine.test.js tests/progress.test.js"
+    "test:unlock": "node --test tests/unlock-engine.test.js tests/progress.test.js tests/unlock-sync.test.js"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

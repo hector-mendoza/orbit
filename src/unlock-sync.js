@@ -13,10 +13,8 @@ export async function applyUnlockLadder(progressStore, invoke) {
     return { newlyGranted: [], unlocked: cosmetics.unlocked };
   }
   const { unlocked, added } = mergeUnlocked(cosmetics.unlocked, earned);
-  if (added.length && invoke) {
+  if (added.length) {
     await saveUnlocked(invoke, unlocked);
-    await progressStore.markSeenUnlocks(added);
-  } else if (added.length && !invoke) {
     await progressStore.markSeenUnlocks(added);
   }
   return { newlyGranted: added, unlocked };

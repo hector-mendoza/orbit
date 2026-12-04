@@ -53,11 +53,20 @@ export function mergeUnlocked(existing, earnedIds) {
   return { unlocked: [...base, ...added], added };
 }
 
+/** Browser preview: mirrors config.unlocked when Tauri invoke is absent. */
+let previewUnlocked = [];
+
 /**
  * @param {((cmd: string, args?: object) => Promise<unknown>) | null} invoke
  */
 export async function loadCosmetics(invoke) {
-  if (!invoke) return { ...DEFAULT_COSMETICS, unlocked: [] };
+  if (!invoke) {
+    return {
+      tint: null,
+      accessory: null,
+      unlocked: normalizeUnlocked(previewUnlocked),
+    };
+  }
   const [tint, accessory, unlocked] = await Promise.all([
     invoke("get_tint"),
     invoke("get_accessory"),
@@ -67,6 +76,10 @@ export async function loadCosmetics(invoke) {
 }
 
 export async function saveUnlocked(invoke, unlocked) {
-  if (!invoke) return;
-  await invoke("set_unlocked", { ids: normalizeUnlocked(unlocked) });
+  const ids = normalizeUnlocked(unlocked);
+  if (!invoke) {
+    previewUnlocked = ids;
+    return;
+  }
+  await invoke("set_unlocked", { ids });
 }
