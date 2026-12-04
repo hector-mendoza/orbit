@@ -23,6 +23,8 @@ import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 import { createAppProgressStore } from "./progress.js";
 import { applyUnlockLadder } from "./unlock-sync.js";
+import { loadCosmetics } from "./cosmetics-config.js";
+import { applyCosmetics } from "./cosmetics.js";
 
 function avatarPixelSize() {
   const compact =
@@ -73,7 +75,29 @@ let avatar = null;
 let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
 let mountedSize = 0;
+/** @type {{ tint: string | null, accessory: string | null, unlocked: string[] }} */
+let cosmeticsState = { tint: null, accessory: null, unlocked: [] };
 const characterCache = new Map();
+
+function applyCosmeticsToHost() {
+  applyCosmetics(host, cosmeticsState);
+}
+
+function overlayPreviewCosmetics(params) {
+  if (!params) return;
+  const qt = params.get("tint");
+  if (qt === "none" || qt === "") cosmeticsState.tint = null;
+  else if (qt) cosmeticsState.tint = qt;
+  const qa = params.get("accessory");
+  if (qa === "none" || qa === "") cosmeticsState.accessory = null;
+  else if (qa) cosmeticsState.accessory = qa;
+}
+
+async function reloadCosmetics() {
+  cosmeticsState = await loadCosmetics(invoke);
+  overlayPreviewCosmetics(previewParams);
+  applyCosmeticsToHost();
+}
 
 async function loadCharacter(name) {
   const skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
@@ -121,6 +145,7 @@ function mountFallbackPet(reason) {
     <ellipse cx="28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
   </svg>`;
   host.appendChild(wrap);
+  applyCosmeticsToHost();
   reportUiDebug({ fallback: true, reason: String(reason), size: px });
 }
 
@@ -140,6 +165,7 @@ function mountAvatar(character, state) {
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
+  applyCosmeticsToHost();
   reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
 }
 
@@ -381,6 +407,7 @@ applyState("idle");
 
 avatarReady = (async () => {
   try {
+    await reloadCosmetics();
     const character = await loadCharacter(skinName);
     mountAvatar(character, currentState);
     syncHud();
