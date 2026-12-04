@@ -4,6 +4,27 @@ import { GRID_H } from "./config.js";
 
 const CONFETTI_COLORS = ["#5ed69a", "#7aa2f7", "#f0a63c", "#f2778f", "#e7d55f", "#fffdf8"];
 
+/** Short sparkle burst for drag easter egg (no unlock). */
+export function sparkleBurst(list, cx, cy) {
+  const SPARKLE = ["#fffdf8", "#e7d55f", "#7aa2f7", "#5ed69a", "#f0a63c"];
+  for (let i = 0; i < 14; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.03 + Math.random() * 0.022;
+    list.push({
+      x: cx + (Math.random() - 0.5) * 8,
+      y: cy + (Math.random() - 0.5) * 8,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      gravity: 0.00008,
+      life: 1,
+      decay: 0.0009 + Math.random() * 0.0004,
+      color: SPARKLE[i % SPARKLE.length],
+      phase: Math.random() * Math.PI * 2,
+      spin: 0.01 + Math.random() * 0.012,
+    });
+  }
+}
+
 export function celebrate(list, cx, cy) {
   for (let i = 0; i < 24; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;

@@ -27,6 +27,11 @@ import { loadCosmetics, mergeUnlocked, saveUnlocked } from "./cosmetics-config.j
 import { ACCESSORY_SLOTS } from "./look-studio.js";
 import { applyCosmetics } from "./cosmetics.js";
 import { createLookStudio } from "./look-studio.js";
+import {
+  createPetClickScheduler,
+  sillyFaceBlink,
+  wirePetPointer,
+} from "./easter-eggs.js";
 
 function avatarPixelSize() {
   const compact =
@@ -412,45 +417,26 @@ async function poll() {
   }
 }
 
-/**
- * Click-vs-drag. The window used to carry `data-tauri-drag-region`, but that starts a
- * native drag on mousedown and swallows the click event, so a click could never be
- * distinguished from a drag. Instead: watch how far the pointer travels while held, and
- * only hand off to the native drag once it passes a threshold.
- */
-function wirePointer(onClick) {
-  const stage = document.getElementById("stage");
-  const DRAG_THRESHOLD = 4;
-  let pressX = 0;
-  let pressY = 0;
-  let pressed = false;
-  let dragging = false;
+function onPetSingleClick() {
+  const handled = window.OrbitDock?.handleDockClick(() => false);
+  if (handled) {
+    poke();
+    return;
+  }
+  poke();
+  lookStudio?.openStudio();
+  lookStudio?.syncDockLayout();
+}
 
-  stage.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    // HUD is inside #stage; its clicks open the project — not Look studio.
-    if (hud && !hud.hidden && hud.contains(e.target)) return;
-    pressed = true;
-    dragging = false;
-    pressX = e.screenX;
-    pressY = e.screenY;
-  });
+const schedulePetClick = createPetClickScheduler({
+  onTriple: () => sillyFaceBlink(() => avatar, host),
+  onSingle: onPetSingleClick,
+});
 
-  window.addEventListener("mousemove", (e) => {
-    if (!pressed || dragging) return;
-    if (Math.hypot(e.screenX - pressX, e.screenY - pressY) > DRAG_THRESHOLD) {
-      dragging = true;
-      if (tauri) {
-        window.OrbitDock?.notifyDragStarted?.();
-        tauri.window.getCurrentWindow().startDragging();
-      }
-    }
-  });
+const stageEl = document.getElementById("stage");
 
-  window.addEventListener("mouseup", () => {
-    if (pressed && !dragging) onClick();
-    pressed = false;
-  });
+function sparkleCenter() {
+  return { cx: GRID_W * 0.5, cy: GRID_H * 0.42 };
 }
 
 const previewParams = tauri ? null : new URLSearchParams(location.search);
@@ -505,15 +491,13 @@ if (tauri) {
     tauri.core.invoke("set_skin", { name: next });
   });
 
-  wirePointer(() => {
-    const handled = window.OrbitDock?.handleDockClick(() => false);
-    if (handled) {
-      poke();
-      return;
-    }
-    poke();
-    lookStudio?.openStudio();
-    lookStudio?.syncDockLayout();
+  wirePetPointer({
+    stage: stageEl,
+    hud,
+    tauri,
+    onClick: schedulePetClick,
+    particles,
+    getSparkleCenter: sparkleCenter,
   });
 
   window.OrbitDock?.initDock();
@@ -546,10 +530,13 @@ if (tauri) {
     e.preventDefault();
     avatarReady = setSkin(SKIN_ORDER[(SKIN_ORDER.indexOf(skinName) + 1) % SKIN_ORDER.length]);
   });
-  wirePointer(() => {
-    poke();
-    lookStudio?.openStudio();
-    lookStudio?.syncDockLayout();
+  wirePetPointer({
+    stage: stageEl,
+    hud,
+    tauri: null,
+    onClick: schedulePetClick,
+    particles,
+    getSparkleCenter: sparkleCenter,
   });
 
   const pinned = previewParams.get("state");
