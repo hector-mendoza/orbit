@@ -395,6 +395,8 @@ function wirePointer(onClick) {
 
   stage.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
+    // HUD is inside #stage; its clicks open the project — not Look studio.
+    if (hud && !hud.hidden && hud.contains(e.target)) return;
     pressed = true;
     dragging = false;
     pressX = e.screenX;

@@ -2,7 +2,7 @@
 
 import { TINT_PRESET_IDS } from "./cosmetics.js";
 import { saveAccessory, saveTint } from "./cosmetics-config.js";
-import { SKIN_ORDER, skinLabel } from "./skins.js";
+import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 
 /** Locked skins shown in UI before Task 4 registers render assets. */
 export const LOCKED_SKIN_SLOTS = Object.freeze([
@@ -160,7 +160,8 @@ export function createLookStudio(opts) {
     }
 
     for (const slot of LOCKED_SKIN_SLOTS) {
-      const locked = !unlocked.has(slot.unlockId);
+      const renderable = Boolean(SKINS[slot.id]);
+      const locked = !renderable || !unlocked.has(slot.unlockId);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "look-studio__skin look-studio__skin--locked";

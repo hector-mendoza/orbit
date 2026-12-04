@@ -634,15 +634,16 @@ pub fn run() {
                 ));
             }
             for (id, label, unlock_id) in LOCKED_SKIN_MENU {
-                let locked = !unlocked.contains(unlock_id);
-                let tray_label = skin_tray_label(label, locked);
+                let in_catalog = SKINS.iter().any(|(sid, _)| *sid == id);
+                let enabled = in_catalog && unlocked.contains(unlock_id);
+                let tray_label = skin_tray_label(label, !enabled);
                 skin_items.push((
                     id.to_string(),
                     CheckMenuItem::with_id(
                         app,
                         format!("skin:{id}"),
                         tray_label,
-                        !locked,
+                        enabled,
                         false,
                         None::<&str>,
                     )?,
