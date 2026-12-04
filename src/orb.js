@@ -168,10 +168,83 @@ async function setSkin(name) {
 // ------------------------------------------------------------------ main frame
 
 const particles = [];
+const motionParticles = [];
 
 let currentState = "idle";
 let lastFrame = performance.now();
 let hudFlashUntil = 0;
+const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+let pointer = { x: cssW / 2, y: cssH / 2 };
+let pointerVelocity = { x: 0, y: 0 };
+let lastPointerTs = performance.now();
+let motionEnergy = 0;
+let motionTilt = { x: 0, y: 0 };
+let glowRgb = { r: 168, g: 180, b: 200 };
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function hexToRgb(hex) {
+  const value = String(hex || "").replace("#", "").trim();
+  if (!/^[\da-fA-F]{6}$/.test(value)) return null;
+  return {
+    r: Number.parseInt(value.slice(0, 2), 16),
+    g: Number.parseInt(value.slice(2, 4), 16),
+    b: Number.parseInt(value.slice(4, 6), 16),
+  };
+}
+
+function spawnMotionParticle() {
+  if (prefersReducedMotion) return;
+  if (currentState === "idle") return;
+  if (motionParticles.length >= 18) return;
+  const travel = Math.hypot(pointerVelocity.x, pointerVelocity.y);
+  if (travel < 0.06) return;
+  motionParticles.push({
+    x: pointer.x / SCALE + (Math.random() - 0.5) * 4,
+    y: pointer.y / SCALE + 6 + (Math.random() - 0.5) * 3,
+    vx: -pointerVelocity.x * 0.35 + (Math.random() - 0.5) * 0.15,
+    vy: -pointerVelocity.y * 0.25 + 0.08 + (Math.random() - 0.5) * 0.12,
+    life: 260 + Math.random() * 240,
+    ttl: 260 + Math.random() * 240,
+    size: 0.8 + Math.random() * 1.4,
+  });
+}
+
+function stepMotionParticles(dt) {
+  for (let i = motionParticles.length - 1; i >= 0; i -= 1) {
+    const p = motionParticles[i];
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.985;
+    p.vy *= 0.984;
+    if (p.life <= 0) motionParticles.splice(i, 1);
+  }
+}
+
+function drawMotionParticles(ctx) {
+  for (const p of motionParticles) {
+    const t = clamp(p.life / p.ttl, 0, 1);
+    const alpha = t * t * 0.6;
+    const mix = 0.28 + t * 0.4;
+    const r = Math.round(glowRgb.r * mix + 242 * (1 - mix));
+    const g = Math.round(glowRgb.g * mix + 246 * (1 - mix));
+    const b = Math.round(glowRgb.b * mix + 255 * (1 - mix));
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.65 + t * 0.85), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function syncMotionDecor() {
+  root.style.setProperty("--motion-energy", motionEnergy.toFixed(3));
+  root.style.setProperty("--tilt-x", `${motionTilt.x.toFixed(2)}deg`);
+  root.style.setProperty("--tilt-y", `${motionTilt.y.toFixed(2)}deg`);
+  root.style.setProperty("--chip-pop", String(currentState === "working" ? 1 : 0.86 + motionEnergy * 0.24));
+}
 
 function poke() {
   avatar?.poke("bounce");
@@ -183,15 +256,33 @@ function render(now) {
 
   if (hudFlashUntil && now >= hudFlashUntil) {
     hudFlashUntil = 0;
+    hud.dataset.flash = "0";
     syncHud();
   }
 
+  motionEnergy = clamp(motionEnergy * Math.pow(0.985, dt / 16), 0, 1);
+  pointerVelocity.x *= Math.pow(0.9, dt / 16);
+  pointerVelocity.y *= Math.pow(0.9, dt / 16);
+  stepMotionParticles(dt);
+
+  if (!prefersReducedMotion) {
+    motionTilt.x = motionTilt.x * Math.pow(0.86, dt / 16) + pointerVelocity.y * 0.85;
+    motionTilt.y = motionTilt.y * Math.pow(0.86, dt / 16) + pointerVelocity.x * -1.05;
+    motionTilt.x = clamp(motionTilt.x, -5.5, 5.5);
+    motionTilt.y = clamp(motionTilt.y, -7.5, 7.5);
+  } else {
+    motionTilt.x = 0;
+    motionTilt.y = 0;
+  }
+  syncMotionDecor();
+
   stepConfetti(particles, dt);
-  if (particles.length) {
+  if (particles.length || motionParticles.length) {
     ensureConfettiCanvas();
     if (cctx) {
       cctx.setTransform(SCALE * dpr, 0, 0, SCALE * dpr, 0, 0);
       cctx.clearRect(0, 0, GRID_W, GRID_H);
+      drawMotionParticles(cctx);
       drawConfetti(cctx, particles);
       cctx.setTransform(1, 0, 0, 1, 0, 0);
     }
@@ -214,22 +305,28 @@ function syncHud(flashText) {
   if (flashText) {
     hud.hidden = false;
     hudState.textContent = flashText;
+    hud.dataset.flash = "1";
     return;
   }
   if (currentState === "working") {
     hud.hidden = false;
     hudState.textContent = "working";
+    hud.dataset.flash = "0";
     return;
   }
   hud.hidden = true;
   hudState.textContent = "";
+  hud.dataset.flash = "0";
 }
 
 function applyState(state) {
   const next = VALID_STATES.has(state) ? state : "idle";
   const changed = next !== currentState;
+  root.classList.remove(`state-${currentState}`);
   currentState = next;
+  root.classList.add(`state-${currentState}`);
   const cfg = STATES[currentState] ?? STATES.idle;
+  glowRgb = hexToRgb(cfg.glow) ?? glowRgb;
   root.style.setProperty("--glow-color", cfg.glow);
   root.style.setProperty("--glow-strength", String(cfg.strength));
   if (changed) avatar?.setState(AVATAR_STATE[currentState] ?? "idle");
@@ -342,6 +439,22 @@ if (!tauri) {
 
 window.addEventListener("orbit-compact", () => {
   avatarReady = remountForSize();
+});
+
+window.addEventListener("mousemove", (e) => {
+  const now = performance.now();
+  const dt = Math.max(8, now - lastPointerTs);
+  lastPointerTs = now;
+  const dx = e.clientX - pointer.x;
+  const dy = e.clientY - pointer.y;
+  pointer = { x: e.clientX, y: e.clientY };
+  pointerVelocity.x = clamp((dx / dt) * 0.25 + pointerVelocity.x * 0.3, -4, 4);
+  pointerVelocity.y = clamp((dy / dt) * 0.25 + pointerVelocity.y * 0.3, -4, 4);
+  const speed = Math.hypot(dx, dy) / dt;
+  if (speed > 0.035) {
+    motionEnergy = clamp(motionEnergy + speed * 0.16, 0, 1);
+    if (Math.random() < 0.5) spawnMotionParticle();
+  }
 });
 
 applyState("idle");
