@@ -169,7 +169,7 @@ export function createLookStudio(opts) {
       btn.setAttribute("aria-pressed", "false");
       btn.disabled = locked;
       btn.title = locked ? slot.hint : "";
-      const label = slot.label ?? slot.id;
+      const label = skinLabel(slot.id);
       btn.textContent = locked ? `${label} · ${slot.hint}` : label;
       if (!locked) {
         btn.addEventListener("click", (e) => {

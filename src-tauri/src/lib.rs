@@ -15,12 +15,6 @@ use skins_catalog::{DEFAULT_SKIN, SKINS};
 
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
 
-/// Tray-only locked skins (Task 4 adds render ids to `SKINS`).
-const LOCKED_SKIN_MENU: [(&str, &str, &str); 2] = [
-    ("dino", "Dino", "skin:dino"),
-    ("drone", "Drone", "skin:drone"),
-];
-
 fn read_unlocked_set() -> HashSet<String> {
     read_string_array("unlocked").into_iter().collect()
 }
@@ -63,6 +57,28 @@ const DOCK_EDGE_ITEMS: [(&str, &str); 5] = [
     ("top", "Top"),
     ("bottom", "Bottom"),
 ];
+
+fn skin_tray_name(id: &str) -> Option<&'static str> {
+    SKINS
+        .iter()
+        .find(|(sid, _)| *sid == id)
+        .map(|(_, label)| *label)
+}
+
+fn sync_skin_unlock_menu(app: &tauri::AppHandle) {
+    let unlocked = read_unlocked_set();
+    if let Some(menu) = app.try_state::<SkinMenu>() {
+        if let Ok(items) = menu.0.lock() {
+            for (id, item) in items.iter() {
+                let locked = !is_skin_unlocked(id, &unlocked);
+                let _ = item.set_enabled(!locked);
+                if let Some(base) = skin_tray_name(id) {
+                    let _ = item.set_text(skin_tray_label(base, locked));
+                }
+            }
+        }
+    }
+}
 
 fn sync_dock_edge_menu(app: &tauri::AppHandle, edge: &str) {
     // Tray only offers cardinal edges + Free; corner docks clear all ticks.
@@ -594,9 +610,11 @@ fn get_unlocked() -> Vec<String> {
 }
 
 #[tauri::command]
-fn set_unlocked(ids: Vec<String>) {
+fn set_unlocked(app: tauri::AppHandle, ids: Vec<String>) {
     let value: Vec<serde_json::Value> = ids.into_iter().map(serde_json::Value::String).collect();
     write_config_key("unlocked", serde_json::Value::Array(value));
+    sync_skin_unlock_menu(&app);
+    let _ = app.emit("unlocks-changed", ());
 }
 
 /// Opens the Buy Me a Coffee page in the default browser.

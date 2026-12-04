@@ -79,6 +79,16 @@ export const SKINS = {
       accent: ["#4f3b86", "#1f1638"],
     },
   },
+  dino: {
+    label: { en: "Dino", es: "Dino" },
+    file: "characters/dino.avatar.json",
+    unlockId: "skin:dino",
+  },
+  drone: {
+    label: { en: "Drone", es: "Dron" },
+    file: "characters/drone.avatar.json",
+    unlockId: "skin:drone",
+  },
 };
 
 /** Resolve a skin's display name from the host language. */

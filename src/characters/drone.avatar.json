@@ -1,0 +1,154 @@
+{
+  "name": "Drone",
+  "body": {
+    "primary": {
+      "type": "sphere",
+      "width": 168,
+      "height": 108,
+      "depth": 148,
+      "roundness": 1
+    },
+    "nodes": [
+      {
+        "color": "#5a6a82",
+        "followsHead": true,
+        "surface": {
+          "type": "cylinder",
+          "width": 10,
+          "height": 48,
+          "depth": 10,
+          "roundness": 1
+        },
+        "position": [0, -92, 0],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "color": "#7ec8f2",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 28,
+          "height": 28,
+          "depth": 28,
+          "roundness": 1
+        },
+        "position": [0, -118, 0],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "color": "#1a2430",
+        "followsHead": true,
+        "surface": {
+          "type": "trapezoid",
+          "width": 132,
+          "height": 44,
+          "depth": 36,
+          "roundness": 0.65,
+          "topScale": 0.92,
+          "bottomScale": 1
+        },
+        "position": [0, -8, 58],
+        "rotation": [12, 0, 0]
+      },
+      {
+        "color": "#8a9ab0",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 38,
+          "height": 22,
+          "depth": 28,
+          "roundness": 1
+        },
+        "position": [-72, -4, 18],
+        "rotation": [0, 0, -28]
+      },
+      {
+        "color": "#8a9ab0",
+        "followsHead": true,
+        "surface": {
+          "type": "sphere",
+          "width": 38,
+          "height": 22,
+          "depth": 28,
+          "roundness": 1
+        },
+        "position": [72, -4, 18],
+        "rotation": [0, 0, 28]
+      },
+      {
+        "color": "#6a7a90",
+        "followsHead": false,
+        "surface": {
+          "type": "cone",
+          "width": 24,
+          "height": 18,
+          "depth": 24,
+          "roundness": 0.4,
+          "tipRoundness": 0.5,
+          "baseRoundness": 0.8,
+          "morphRoundness": 0.2
+        },
+        "position": [-48, 52, -12],
+        "rotation": [180, 0, -12]
+      },
+      {
+        "color": "#6a7a90",
+        "followsHead": false,
+        "surface": {
+          "type": "cone",
+          "width": 24,
+          "height": 18,
+          "depth": 24,
+          "roundness": 0.4,
+          "tipRoundness": 0.5,
+          "baseRoundness": 0.8,
+          "morphRoundness": 0.2
+        },
+        "position": [48, 52, -12],
+        "rotation": [180, 0, 12]
+      }
+    ]
+  },
+  "colors": {
+    "body": "#7088a0",
+    "eyes": "#b8e8ff"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#3a4a5c",
+      "width": 2.5,
+      "opacity": 0.45
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 2.2,
+      "height": 0.55,
+      "gap": 0.15,
+      "shiftY": -0.08
+    },
+    "nose": {
+      "enabled": false,
+      "shape": "inverted-triangle",
+      "roundness": 50,
+      "width": 14,
+      "height": 11,
+      "x": 0,
+      "y": 22,
+      "angle": 0
+    },
+    "mouth": {
+      "enabled": false,
+      "shape": "curve",
+      "curve": 36,
+      "width": 18,
+      "height": 4,
+      "x": 0,
+      "y": 34,
+      "angle": 0
+    },
+    "perspective": 1.08
+  }
+}
