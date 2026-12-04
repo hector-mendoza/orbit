@@ -4,6 +4,17 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-04
+
+### Added
+
+- **Clover** Avatar Lab skin (lavender/plum palette), registered in skins + tray.
+
+### Changed
+
+- Richer avatar state mapping across working/waiting/done/idle.
+- Transition gestures on key status edges, with calmer settle timing for idle/waiting.
+
 ## [0.3.2] - 2026-12-03
 
 ### Changed
@@ -67,7 +78,9 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 Initial public release with Claude Code hook integration, multiple skins, growth curve, and macOS release workflow.
 
-[Unreleased]: https://github.com/hector-mendoza/orbit/compare/v0.3.1...main
+[Unreleased]: https://github.com/hector-mendoza/orbit/compare/v0.3.3...main
+[0.3.3]: https://github.com/hector-mendoza/orbit/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/hector-mendoza/orbit/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/hector-mendoza/orbit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/hector-mendoza/orbit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/hector-mendoza/orbit/compare/v0.1.1...v0.2.0
