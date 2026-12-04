@@ -28,6 +28,16 @@ export const SKINS = {
     label: { en: "Spark", es: "Chispa" },
     file: "characters/spark.avatar.json",
   },
+  dino: {
+    label: { en: "Dino", es: "Dino" },
+    file: "characters/dino.avatar.json",
+    unlockId: "skin:dino",
+  },
+  drone: {
+    label: { en: "Drone", es: "Dron" },
+    file: "characters/drone.avatar.json",
+    unlockId: "skin:drone",
+  },
 };
 
 /** Resolve a skin's display name from the host language. */

@@ -23,7 +23,8 @@ import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 import { createAppProgressStore } from "./progress.js";
 import { applyUnlockLadder } from "./unlock-sync.js";
-import { loadCosmetics } from "./cosmetics-config.js";
+import { loadCosmetics, mergeUnlocked, saveUnlocked } from "./cosmetics-config.js";
+import { ACCESSORY_SLOTS } from "./look-studio.js";
 import { applyCosmetics } from "./cosmetics.js";
 import { createLookStudio } from "./look-studio.js";
 
@@ -91,8 +92,15 @@ function patchCosmetics(partial) {
 
 let lookStudio = null;
 
+function isSkinSelectable(name) {
+  const skin = SKINS[name];
+  if (!skin) return false;
+  if (skin.unlockId && !cosmeticsState.unlocked.includes(skin.unlockId)) return false;
+  return true;
+}
+
 async function onStudioSkinPick(name) {
-  if (!SKINS[name]) return;
+  if (!isSkinSelectable(name)) return;
   avatarReady = setSkin(name);
   if (invoke) await invoke("set_skin", { name });
 }
@@ -207,6 +215,7 @@ async function remountForSize() {
 }
 
 async function setSkin(name) {
+  if (!isSkinSelectable(name) && invoke) return;
   if (!SKINS[name]) return;
   const unchanged = name === skinName && avatar;
   if (!unchanged) {
@@ -302,6 +311,14 @@ function flashHud(text, ms = 1600) {
   syncHud(text);
 }
 
+function unlockHudMessage(unlockId) {
+  if (unlockId === "skin:dino") return "unlocked Dino";
+  if (unlockId === "skin:drone") return "unlocked Drone";
+  const acc = ACCESSORY_SLOTS.find((s) => s.unlockId === unlockId);
+  if (acc?.label) return `unlocked ${acc.label}`;
+  return `unlocked ${unlockId}`;
+}
+
 async function captureUnlocks(result) {
   const ids = result?.newlyGranted ?? [];
   if (result?.unlocked) {
@@ -311,9 +328,25 @@ async function captureUnlocks(result) {
     lastGrantedUnlocks = ids;
     window.__orbitLastUnlocks = ids;
     console.info("orbit-unlocks", ids);
+    const headline = ids.length === 1 ? unlockHudMessage(ids[0]) : `${ids.length} unlocks`;
+    flashHud(headline);
     lookStudio?.refresh?.();
   }
   return ids;
+}
+
+async function applyPreviewUnlockParam() {
+  if (tauri || !previewParams) return;
+  const raw = previewParams.get("unlock");
+  if (!raw) return;
+  const aliases = { dino: "skin:dino", drone: "skin:drone" };
+  const earned = raw
+    .split(",")
+    .map((part) => aliases[part.trim()] ?? part.trim())
+    .filter(Boolean);
+  const cosmetics = await loadCosmetics(null);
+  const { unlocked } = mergeUnlocked(cosmetics.unlocked, earned);
+  await saveUnlocked(null, unlocked);
 }
 
 async function ingest(payload) {
@@ -438,6 +471,7 @@ applyState("idle");
 
 avatarReady = (async () => {
   try {
+    await applyPreviewUnlockParam();
     await reloadCosmetics();
     const character = await loadCharacter(skinName);
     mountAvatar(character, currentState);
@@ -494,6 +528,9 @@ if (tauri) {
   tauri.event.listen("skin-changed", (e) => {
     avatarReady = setSkin(e.payload);
     lookStudio?.refresh?.();
+  });
+  tauri.event.listen("unlocks-changed", () => {
+    void reloadCosmetics().then(() => lookStudio?.refresh?.());
   });
   tauri.core
     .invoke("get_skin")
