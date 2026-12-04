@@ -104,6 +104,25 @@ html.compact {
   overflow: visible;
 }
 
+.orbit-cosmetic-accessory {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  width: 46%;
+  max-width: 108px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+  line-height: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
+
+html.compact .orbit-cosmetic-accessory {
+  width: 50%;
+  max-width: 72px;
+  top: 0;
+}
+
 #confetti {
   position: absolute;
   inset: 0;

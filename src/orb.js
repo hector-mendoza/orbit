@@ -27,6 +27,8 @@ import { PALETTE_ROLES, applyPalette, normalizeHex } from "./palette.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 import { createAppProgressStore } from "./progress.js";
 import { applyUnlockLadder } from "./unlock-sync.js";
+import { loadCosmetics } from "./cosmetics-config.js";
+import { applyCosmetics } from "./cosmetics.js";
 
 function avatarPixelSize() {
   const compact =
@@ -79,6 +81,8 @@ let avatar = null;
 let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
 let mountedSize = 0;
+/** @type {{ tint: string | null, accessory: string | null, unlocked: string[] }} */
+let cosmeticsState = { tint: null, accessory: null, unlocked: [] };
 const characterCache = new Map();
 const avatarStateCycle = Object.create(null);
 
@@ -93,6 +97,26 @@ function pickAvatarState(state, advance = true) {
 
 function settleAfterMsFor(state) {
   return AVATAR_SETTLE_AFTER_MS[state] ?? 0;
+}
+
+function applyCosmeticsToHost() {
+  applyCosmetics(host, cosmeticsState);
+}
+
+function overlayPreviewCosmetics(params) {
+  if (!params) return;
+  const qt = params.get("tint");
+  if (qt === "none" || qt === "") cosmeticsState.tint = null;
+  else if (qt) cosmeticsState.tint = qt;
+  const qa = params.get("accessory");
+  if (qa === "none" || qa === "") cosmeticsState.accessory = null;
+  else if (qa) cosmeticsState.accessory = qa;
+}
+
+async function reloadCosmetics() {
+  cosmeticsState = await loadCosmetics(invoke);
+  overlayPreviewCosmetics(previewParams);
+  applyCosmeticsToHost();
 }
 
 async function loadCharacter(name) {
@@ -141,6 +165,7 @@ function mountFallbackPet(reason) {
     <ellipse cx="28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
   </svg>`;
   host.appendChild(wrap);
+  applyCosmeticsToHost();
   reportUiDebug({ fallback: true, reason: String(reason), size: px });
 }
 
@@ -167,6 +192,7 @@ function mountAvatar(character, state) {
     className: "orbit-avatar",
   });
   avatar.setSettleAfterMs(settleAfterMsFor(state));
+  applyCosmeticsToHost();
   reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
 }
 
@@ -488,6 +514,7 @@ function studioTookClick() {
 avatarReady = (async () => {
   try {
     await colorsReady;
+    await reloadCosmetics();
     // Apply the saved skin before the first mount so a late get_skin cannot
     // paint the default look over a recolor that already loaded.
     if (tauri) {
