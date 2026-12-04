@@ -9,12 +9,20 @@ export const IDLE_AFTER_MS = 5 * 60 * 1000;
 
 export const VALID_STATES = new Set(["working", "waiting", "done", "idle"]);
 
-/** Orbit status → Bible Strong Avatar Lab catalogue state. */
+/** Orbit status → candidate Avatar Lab states (first is the default for each status). */
 export const AVATAR_STATE = {
-  working: "working",
-  waiting: "waiting",
-  done: "happy",
-  idle: "sleeping",
+  working: ["working", "coding", "computing"],
+  waiting: ["waiting", "thinking", "listening"],
+  done: ["happy", "celebrate"],
+  idle: ["sleeping", "idle"],
+};
+
+/** Keep calmer states from moving continuously once they have settled. */
+export const AVATAR_SETTLE_AFTER_MS = {
+  working: 0,
+  waiting: 2600,
+  done: 0,
+  idle: 4200,
 };
 
 // Glow stays muted: soft tint + low strength so the SVG character stays the focus.
