@@ -57,7 +57,7 @@ npm run dev
 
 9 Avatar Lab skins — procedural SVG, pointer-follow. Dino and Drone stay locked until their unlock ids are earned. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol, Dino, Dron.
 
-**Look studio** — click the pet (or choose **Look studio** in the menu bar / tray) to open the in-window panel: switch among unlocked skins, pick a tint preset, and equip hat accessories. Triple-click the pet for a silly blink; drag it around and release for a small sparkle flourish. **Open project** stays on the tray / HUD, not on the pet click.
+**Look studio** — click the pet (or choose **Look studio** in the menu bar / tray) to open the in-window panel: switch among unlocked skins, pick a tint preset, and equip hat accessories. Hats are **Blender-rendered PNG sprites** layered on Avatar Lab pets (rebuild with `npm run cosmetics:blender` — see [docs/blender-cosmetics.md](docs/blender-cosmetics.md)). Triple-click the pet for a silly blink; drag it around and release for a small sparkle flourish. **Open project** stays on the tray / HUD, not on the pet click.
 
 <div align="center">
 
