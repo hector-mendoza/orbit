@@ -92,6 +92,24 @@ describe("createProgressStore", () => {
     assert.equal(p.active_ms, 1400);
   });
 
+  test("recordSessionDone bumps sessions_done and stores last_done_key", async () => {
+    let data = null;
+    const store = createProgressStore({
+      read: async () => data,
+      write: async (body) => {
+        data = body;
+      },
+    });
+    await store.load();
+    await store.recordSessionDone("done|2026-01-01T00:00:00.000Z|sess-1");
+    const p = await store.load();
+    assert.equal(p.sessions_done, 1);
+    assert.equal(p.last_done_key, "done|2026-01-01T00:00:00.000Z|sess-1");
+    await store.recordSessionDone("done|2026-01-01T00:00:00.000Z|sess-1");
+    const again = await store.load();
+    assert.equal(again.sessions_done, 2);
+  });
+
   test("incrementSessions bumps sessions_done", async () => {
     let data = null;
     const store = createProgressStore({

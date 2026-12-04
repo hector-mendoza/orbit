@@ -1,4 +1,4 @@
-/** Light easter eggs — triple-click face blink, drag-end sparkles. No unlocks. */
+/** Light easter eggs — triple-click face blink, drag sparkles. No unlocks. */
 
 import { sparkleBurst } from "./confetti.js";
 
@@ -75,7 +75,7 @@ export function sillyFaceBlink(getAvatar, host) {
 }
 
 /**
- * Click-vs-drag wiring with drag-end sparkle flourish.
+ * Click-vs-drag wiring with a drag sparkle flourish (mouseup in browser; drag-start in Tauri).
  * @param {{
  *   stage: HTMLElement,
  *   hud: HTMLElement | null,
@@ -118,14 +118,19 @@ export function wirePetPointer({
     if (dist > DRAG_THRESHOLD) {
       dragging = true;
       if (tauri) {
+        const { cx, cy } = getSparkleCenter();
+        sparkleBurst(particles, cx, cy);
         window.OrbitDock?.notifyDragStarted?.();
         tauri.window.getCurrentWindow().startDragging();
+        pressed = false;
+        dragging = false;
+        maxDrag = 0;
       }
     }
   });
 
   window.addEventListener("mouseup", () => {
-    if (pressed && dragging && maxDrag >= DRAG_FLOURISH_PX) {
+    if (!tauri && pressed && dragging && maxDrag >= DRAG_FLOURISH_PX) {
       const { cx, cy } = getSparkleCenter();
       sparkleBurst(particles, cx, cy);
     }

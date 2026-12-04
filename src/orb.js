@@ -445,7 +445,7 @@ async function ingest(payload) {
       await progressStore.tickActive(POLL_MS);
     }
     if (doneEdge) {
-      await progressStore.incrementSessions();
+      await progressStore.recordSessionDone(key);
     }
     await captureUnlocks(await applyUnlockLadder(progressStore, invoke));
   }
@@ -567,13 +567,15 @@ avatarReady = (async () => {
     await applyPreviewUnlockParam();
     await reloadCosmetics();
     // Apply the saved skin before the first mount so a late get_skin cannot
-    // paint the default look over a recolor that already loaded.
-    if (tauri) {
+    // paint the default look over a recolor that already loaded. Locked skins
+    // fall back to the default instead of mounting a look the tray still gates.
+    if (invoke) {
       try {
-        const saved = await tauri.core.invoke("get_skin");
-        if (SKINS[saved]) skinName = saved;
+        const saved = await invoke("get_skin");
+        if (saved && SKINS[saved] && isSkinSelectable(saved)) skinName = saved;
+        else if (saved && SKINS[saved]) skinName = DEFAULT_SKIN;
       } catch {
-        /* keep the default skin */
+        /* keep default skin */
       }
     }
     const character = await loadCharacter(skinName);
@@ -628,6 +630,8 @@ if (tauri) {
     colorStudio.toggle();
   });
   tauri.event.listen("look-studio-open", () => {
+    void tauri.window.getCurrentWindow().show().catch(() => {});
+    window.OrbitDock?.revealForStudio?.();
     lookStudio?.openStudio();
     lookStudio?.syncDockLayout();
   });
@@ -641,9 +645,13 @@ if (tauri) {
   tauri.event.listen("unlocks-changed", () => {
     void reloadCosmetics().then(() => lookStudio?.refresh?.());
   });
-
-  poll();
-  setInterval(poll, POLL_MS);
+  void (async () => {
+    await avatarReady;
+    const p = await progressStore.load();
+    if (p.last_done_key) lastEventKey = p.last_done_key;
+    await poll();
+    setInterval(poll, POLL_MS);
+  })();
 } else {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();

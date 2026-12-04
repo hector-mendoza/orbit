@@ -8,15 +8,17 @@ export const TINT_PRESET_IDS = Object.freeze([
   "violet",
 ]);
 
+/** Semi-transparent fills overlaid on the avatar — no CSS/SVG filter (WKWebView blackout). */
 /** @type {Readonly<Record<string, string>>} */
-const TINT_FILTERS = Object.freeze({
-  rose: "hue-rotate(328deg) saturate(1.14) brightness(1.02)",
-  mint: "hue-rotate(95deg) saturate(1.1) brightness(1.03)",
-  gold: "hue-rotate(28deg) saturate(1.22) brightness(1.04)",
-  sky: "hue-rotate(198deg) saturate(1.12) brightness(1.02)",
-  violet: "hue-rotate(268deg) saturate(1.15) brightness(1.02)",
+const TINT_OVERLAY_FILL = Object.freeze({
+  rose: "rgba(255, 118, 158, 0.38)",
+  mint: "rgba(72, 210, 165, 0.34)",
+  gold: "rgba(255, 198, 72, 0.36)",
+  sky: "rgba(88, 170, 255, 0.34)",
+  violet: "rgba(168, 132, 255, 0.36)",
 });
 
+const TINT_LAYER_CLASS = "orbit-cosmetic-tint";
 const ACCESSORY_LAYER_CLASS = "orbit-cosmetic-accessory";
 
 /** @type {Readonly<Record<string, string>>} */
@@ -32,15 +34,6 @@ const ACCESSORY_SVG = Object.freeze({
     <circle cx="48" cy="22" r="3" fill="#ffd166"/>
   </svg>`,
 });
-
-/**
- * @param {string | null | undefined} tintId
- * @returns {string}
- */
-export function tintFilterFor(tintId) {
-  if (!tintId) return "";
-  return TINT_FILTERS[tintId] ?? "";
-}
 
 /**
  * @param {string | null | undefined} accessoryId
@@ -60,15 +53,28 @@ export function applyCosmetics(host, cosmetics = {}) {
 
   const tint = cosmetics.tint ?? null;
   const accessory = cosmetics.accessory ?? null;
-  const filter = tintFilterFor(tint);
 
   for (const svg of host.querySelectorAll("svg")) {
     if (svg.closest(`.${ACCESSORY_LAYER_CLASS}`)) continue;
-    svg.style.filter = filter;
-    svg.style.transition = "filter 300ms ease-out";
+    if (svg.closest(`.${TINT_LAYER_CLASS}`)) continue;
+    svg.style.removeProperty("filter");
+    svg.style.removeProperty("transition");
   }
 
+  host.querySelectorAll(`.${TINT_LAYER_CLASS}`).forEach((el) => el.remove());
   host.querySelectorAll(`.${ACCESSORY_LAYER_CLASS}`).forEach((el) => el.remove());
+
+  const fill = tint ? TINT_OVERLAY_FILL[tint] : null;
+  if (fill) {
+    const layer = document.createElement("div");
+    layer.className = TINT_LAYER_CLASS;
+    layer.setAttribute("aria-hidden", "true");
+    layer.setAttribute("data-tint", tint);
+    layer.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="100" height="100" fill="${fill}" />
+    </svg>`;
+    host.appendChild(layer);
+  }
 
   if (!accessory) return;
 

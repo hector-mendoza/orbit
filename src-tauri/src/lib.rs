@@ -184,7 +184,8 @@ fn default_progress() -> serde_json::Value {
         "sessions_done": 0,
         "active_ms": 0,
         "skins_tried": [],
-        "seen_unlocks": []
+        "seen_unlocks": [],
+        "last_done_key": ""
     })
 }
 
@@ -884,6 +885,11 @@ pub fn run() {
                         "quit" => app.exit(0),
                         "coffee" => open_support_url(),
                         "look-studio" => {
+                            if let Some(w) = app.get_webview_window("orb") {
+                                let _ = w.show();
+                                let _ = w.set_always_on_top(true);
+                                let _ = show_toggle.set_text("Hide orb");
+                            }
                             let _ = app.emit("look-studio-open", ());
                         }
                         "open-project" => {
