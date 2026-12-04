@@ -10,6 +10,7 @@ import {
   AVATAR_SIZE,
   AVATAR_SIZE_COMPACT,
   AVATAR_STATE,
+  AVATAR_SETTLE_AFTER_MS,
   DEFAULT_SKIN,
   GRID_H,
   GRID_W,
@@ -70,6 +71,20 @@ let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
 let mountedSize = 0;
 const characterCache = new Map();
+const avatarStateCycle = Object.create(null);
+
+function pickAvatarState(state, advance = true) {
+  const candidate = AVATAR_STATE[state] ?? "idle";
+  if (!Array.isArray(candidate)) return candidate;
+  if (!candidate.length) return "idle";
+  const idx = avatarStateCycle[state] ?? 0;
+  if (advance) avatarStateCycle[state] = idx + 1;
+  return candidate[idx % candidate.length] ?? "idle";
+}
+
+function settleAfterMsFor(state) {
+  return AVATAR_SETTLE_AFTER_MS[state] ?? 0;
+}
 
 async function loadCharacter(name) {
   const skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
@@ -130,12 +145,13 @@ function mountAvatar(character, state) {
   mountedSize = size;
   avatar = createAvatar(host, {
     character,
-    state: AVATAR_STATE[state] ?? "idle",
+    state: pickAvatarState(state, false),
     size,
     followPointer: true,
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
+  avatar.setSettleAfterMs(settleAfterMsFor(state));
   reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
 }
 
@@ -175,6 +191,22 @@ let hudFlashUntil = 0;
 
 function poke() {
   avatar?.poke("bounce");
+}
+
+function transitionGesture(prevState, nextState) {
+  if (!avatar || prevState === nextState) return;
+  if ((prevState === "idle" || prevState === "waiting") && nextState === "working") {
+    avatar.poke("nod");
+    return;
+  }
+  if (prevState === "working" && nextState === "waiting") {
+    avatar.poke("bounce");
+    return;
+  }
+  if (prevState === "done" && nextState === "idle") {
+    avatar.poke("bounce");
+    return;
+  }
 }
 
 function render(now) {
@@ -226,13 +258,18 @@ function syncHud(flashText) {
 }
 
 function applyState(state) {
+  const prev = currentState;
   const next = VALID_STATES.has(state) ? state : "idle";
   const changed = next !== currentState;
   currentState = next;
   const cfg = STATES[currentState] ?? STATES.idle;
   root.style.setProperty("--glow-color", cfg.glow);
   root.style.setProperty("--glow-strength", String(cfg.strength));
-  if (changed) avatar?.setState(AVATAR_STATE[currentState] ?? "idle");
+  if (changed) {
+    avatar?.setState(pickAvatarState(currentState));
+    avatar?.setSettleAfterMs(settleAfterMsFor(currentState));
+    transitionGesture(prev, currentState);
+  }
   if (!hudFlashUntil || performance.now() >= hudFlashUntil) syncHud();
 }
 
