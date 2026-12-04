@@ -47,14 +47,21 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — see [Looks](#looks).
-- **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
+- **Avatar Lab looks** — six starter skins plus unlockable Dino and Drone — see [Looks](#looks).
+- **Look studio** — click the pet to pick skin, tint, and accessories; **Open project** is in the menu bar / tray (and the status HUD when it’s visible).
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
 
 ## Looks
 
-Six Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa.
+Eight Avatar Lab skins — procedural SVG, pointer-follow. Six ship unlocked (Moony, Loaf, Boo, Ink, Jelly, Spark). Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa. **Dino** and **Drone** unlock as you play with Orbit (hats and cosmetics along the way).
+
+**Look studio** — click the pet (or choose **Look studio** in the menu bar / tray) to open the in-window panel: switch among unlocked skins, pick a tint preset, and equip hat accessories. Triple-click the pet for a silly blink; drag it around and release for a small sparkle flourish. **Open project** stays on the tray / HUD, not on the pet click.
+
+| Unlock | Id | Notes |
+| ------ | -- | ----- |
+| Dino | `dino` | Unlock ladder |
+| Drone | `drone` | Unlock ladder |
 
 <div align="center">
 
@@ -187,10 +194,11 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Action | Result |
 | --- | --- |
-| **Click** | Open project folder in editor |
-| **Drag** | Move window |
-| **Right-click** | Cycle skins |
-| **Tray** | Skins, compact size, **Pin to edge**, login item, quit |
+| **Click** | Open **Look studio** (skin / tint / accessories) |
+| **Drag** | Move window (sparkle flourish on a real drag) |
+| **Triple-click** | Silly face blink |
+| **Right-click** | Cycle free skins |
+| **HUD / tray** | **Open project**; tray also has **Look studio**, skins, compact, **Pin to edge**, login, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting

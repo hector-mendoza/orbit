@@ -21,6 +21,17 @@ import {
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
+import { createAppProgressStore } from "./progress.js";
+import { applyUnlockLadder } from "./unlock-sync.js";
+import { loadCosmetics, mergeUnlocked, saveUnlocked } from "./cosmetics-config.js";
+import { ACCESSORY_SLOTS } from "./look-studio.js";
+import { applyCosmetics } from "./cosmetics.js";
+import { createLookStudio } from "./look-studio.js";
+import {
+  createPetClickScheduler,
+  sillyFaceBlink,
+  wirePetPointer,
+} from "./easter-eggs.js";
 
 function avatarPixelSize() {
   const compact =
@@ -65,11 +76,66 @@ function tearDownConfettiCanvas() {
 // ------------------------------------------------------------------ skin state
 
 let skinName = DEFAULT_SKIN;
+/** Last unlock ids granted this session (for future toast wiring). */
+let lastGrantedUnlocks = [];
 let avatar = null;
 let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
 let mountedSize = 0;
+/** @type {{ tint: string | null, accessory: string | null, unlocked: string[] }} */
+let cosmeticsState = { tint: null, accessory: null, unlocked: [] };
 const characterCache = new Map();
+
+function applyCosmeticsToHost() {
+  applyCosmetics(host, cosmeticsState);
+}
+
+function patchCosmetics(partial) {
+  cosmeticsState = { ...cosmeticsState, ...partial };
+  applyCosmeticsToHost();
+}
+
+let lookStudio = null;
+
+function isSkinSelectable(name) {
+  const skin = SKINS[name];
+  if (!skin) return false;
+  if (skin.unlockId && !cosmeticsState.unlocked.includes(skin.unlockId)) return false;
+  return true;
+}
+
+async function onStudioSkinPick(name) {
+  if (!isSkinSelectable(name)) return;
+  avatarReady = setSkin(name);
+  if (invoke) await invoke("set_skin", { name });
+}
+
+async function openProject() {
+  if (!tauri) return;
+  try {
+    const opened = await tauri.core.invoke("open_project");
+    flashHud(`opening ${opened}`);
+  } catch (err) {
+    console.error("open_project failed", err);
+    flashHud("no project");
+  }
+}
+
+function overlayPreviewCosmetics(params) {
+  if (!params) return;
+  const qt = params.get("tint");
+  if (qt === "none" || qt === "") cosmeticsState.tint = null;
+  else if (qt) cosmeticsState.tint = qt;
+  const qa = params.get("accessory");
+  if (qa === "none" || qa === "") cosmeticsState.accessory = null;
+  else if (qa) cosmeticsState.accessory = qa;
+}
+
+async function reloadCosmetics() {
+  cosmeticsState = await loadCosmetics(invoke);
+  overlayPreviewCosmetics(previewParams);
+  applyCosmeticsToHost();
+}
 
 async function loadCharacter(name) {
   const skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
@@ -117,6 +183,7 @@ function mountFallbackPet(reason) {
     <ellipse cx="28" cy="-8" rx="14" ry="22" fill="#f6f3ec"/>
   </svg>`;
   host.appendChild(wrap);
+  applyCosmeticsToHost();
   reportUiDebug({ fallback: true, reason: String(reason), size: px });
 }
 
@@ -136,6 +203,7 @@ function mountAvatar(character, state) {
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
+  applyCosmeticsToHost();
   reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
 }
 
@@ -152,16 +220,23 @@ async function remountForSize() {
 }
 
 async function setSkin(name) {
+  if (!isSkinSelectable(name) && invoke) return;
   if (!SKINS[name]) return;
-  if (name === skinName && avatar) return;
-  skinName = name;
-  try {
-    const character = await loadCharacter(skinName);
-    mountAvatar(character, currentState);
-  } catch (err) {
-    console.error("setSkin failed", err);
-    mountFallbackPet(err?.message || err);
-    flashHud("skin error");
+  const unchanged = name === skinName && avatar;
+  if (!unchanged) {
+    skinName = name;
+    try {
+      const character = await loadCharacter(skinName);
+      mountAvatar(character, currentState);
+    } catch (err) {
+      console.error("setSkin failed", err);
+      mountFallbackPet(err?.message || err);
+      flashHud("skin error");
+    }
+  }
+  if (progressStore) {
+    await progressStore.recordSkin(name);
+    await captureUnlocks(await applyUnlockLadder(progressStore, invoke));
   }
 }
 
@@ -241,7 +316,45 @@ function flashHud(text, ms = 1600) {
   syncHud(text);
 }
 
-function ingest(payload) {
+function unlockHudMessage(unlockId) {
+  if (unlockId === "skin:dino") return "unlocked Dino";
+  if (unlockId === "skin:drone") return "unlocked Drone";
+  const acc = ACCESSORY_SLOTS.find((s) => s.unlockId === unlockId);
+  if (acc?.label) return `unlocked ${acc.label}`;
+  return `unlocked ${unlockId}`;
+}
+
+async function captureUnlocks(result) {
+  const ids = result?.newlyGranted ?? [];
+  if (result?.unlocked) {
+    cosmeticsState = { ...cosmeticsState, unlocked: result.unlocked };
+  }
+  if (ids.length) {
+    lastGrantedUnlocks = ids;
+    window.__orbitLastUnlocks = ids;
+    console.info("orbit-unlocks", ids);
+    const headline = ids.length === 1 ? unlockHudMessage(ids[0]) : `${ids.length} unlocks`;
+    flashHud(headline);
+    lookStudio?.refresh?.();
+  }
+  return ids;
+}
+
+async function applyPreviewUnlockParam() {
+  if (tauri || !previewParams) return;
+  const raw = previewParams.get("unlock");
+  if (!raw) return;
+  const aliases = { dino: "skin:dino", drone: "skin:drone" };
+  const earned = raw
+    .split(",")
+    .map((part) => aliases[part.trim()] ?? part.trim())
+    .filter(Boolean);
+  const cosmetics = await loadCosmetics(null);
+  const { unlocked } = mergeUnlocked(cosmetics.unlocked, earned);
+  await saveUnlocked(null, unlocked);
+}
+
+async function ingest(payload) {
   const raw = payload && payload.status;
   const state = raw && raw.state;
 
@@ -269,65 +382,61 @@ function ingest(payload) {
   }
 
   const key = `${state}|${raw.timestamp}|${raw.session_id}`;
-  if (state === "done" && key !== lastEventKey) {
+  const doneEdge = state === "done" && key !== lastEventKey;
+  if (doneEdge) {
     celebrate(particles, GRID_W / 2, GRID_H * 0.28);
     avatar?.poke("spin");
   }
   lastEventKey = key;
 
   applyState(state);
+
+  if (progressStore) {
+    if (state === "working" || state === "waiting") {
+      await progressStore.tickActive(POLL_MS);
+    }
+    if (doneEdge) {
+      await progressStore.recordSessionDone(key);
+    }
+    await captureUnlocks(await applyUnlockLadder(progressStore, invoke));
+  }
 }
 
 // ------------------------------------------------------------------- wiring up
 
 const tauri = window.__TAURI__;
+const invoke = tauri?.core?.invoke?.bind(tauri.core) ?? null;
+const progressStore = createAppProgressStore(invoke);
 
 async function poll() {
   try {
-    ingest(await tauri.core.invoke("read_status"));
+    await ingest(await tauri.core.invoke("read_status"));
   } catch (err) {
     console.error("read_status failed", err);
     applyState("idle");
   }
 }
 
-/**
- * Click-vs-drag. The window used to carry `data-tauri-drag-region`, but that starts a
- * native drag on mousedown and swallows the click event, so a click could never be
- * distinguished from a drag. Instead: watch how far the pointer travels while held, and
- * only hand off to the native drag once it passes a threshold.
- */
-function wirePointer(onClick) {
-  const stage = document.getElementById("stage");
-  const DRAG_THRESHOLD = 4;
-  let pressX = 0;
-  let pressY = 0;
-  let pressed = false;
-  let dragging = false;
+function onPetSingleClick() {
+  const handled = window.OrbitDock?.handleDockClick(() => false);
+  if (handled) {
+    poke();
+    return;
+  }
+  poke();
+  lookStudio?.openStudio();
+  lookStudio?.syncDockLayout();
+}
 
-  stage.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    pressed = true;
-    dragging = false;
-    pressX = e.screenX;
-    pressY = e.screenY;
-  });
+const schedulePetClick = createPetClickScheduler({
+  onTriple: () => sillyFaceBlink(() => avatar, host),
+  onSingle: onPetSingleClick,
+});
 
-  window.addEventListener("mousemove", (e) => {
-    if (!pressed || dragging) return;
-    if (Math.hypot(e.screenX - pressX, e.screenY - pressY) > DRAG_THRESHOLD) {
-      dragging = true;
-      if (tauri) {
-        window.OrbitDock?.notifyDragStarted?.();
-        tauri.window.getCurrentWindow().startDragging();
-      }
-    }
-  });
+const stageEl = document.getElementById("stage");
 
-  window.addEventListener("mouseup", () => {
-    if (pressed && !dragging) onClick();
-    pressed = false;
-  });
+function sparkleCenter() {
+  return { cx: GRID_W * 0.5, cy: GRID_H * 0.42 };
 }
 
 const previewParams = tauri ? null : new URLSearchParams(location.search);
@@ -348,6 +457,17 @@ applyState("idle");
 
 avatarReady = (async () => {
   try {
+    await applyPreviewUnlockParam();
+    await reloadCosmetics();
+    if (invoke) {
+      try {
+        const saved = await invoke("get_skin");
+        if (saved && SKINS[saved] && isSkinSelectable(saved)) skinName = saved;
+        else if (saved && SKINS[saved]) skinName = DEFAULT_SKIN;
+      } catch {
+        /* keep default skin */
+      }
+    }
     const character = await loadCharacter(skinName);
     mountAvatar(character, currentState);
     syncHud();
@@ -358,6 +478,21 @@ avatarReady = (async () => {
   }
 })();
 
+lookStudio = createLookStudio({
+  attachTo: document.body,
+  invoke,
+  getSkin: () => skinName,
+  onSkinPick: onStudioSkinPick,
+  getCosmetics: () => cosmeticsState,
+  applyCosmetics: patchCosmetics,
+});
+
+hud.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (hud.hidden || !tauri) return;
+  void openProject();
+});
+
 if (tauri) {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -365,42 +500,53 @@ if (tauri) {
     tauri.core.invoke("set_skin", { name: next });
   });
 
-  wirePointer(async () => {
-    const handled = window.OrbitDock?.handleDockClick(() => false);
-    if (handled) {
-      poke();
-      return;
-    }
-    poke();
-    try {
-      const opened = await tauri.core.invoke("open_project");
-      flashHud(`opening ${opened}`);
-    } catch (err) {
-      console.error("open_project failed", err);
-      flashHud("no project");
-    }
+  wirePetPointer({
+    stage: stageEl,
+    hud,
+    tauri,
+    onClick: schedulePetClick,
+    particles,
+    getSparkleCenter: sparkleCenter,
   });
 
   window.OrbitDock?.initDock();
 
+  tauri.event.listen("look-studio-open", () => {
+    void tauri.window.getCurrentWindow().show().catch(() => {});
+    window.OrbitDock?.revealForStudio?.();
+    lookStudio?.openStudio();
+    lookStudio?.syncDockLayout();
+  });
+  tauri.event.listen("dock-edge-changed", () => {
+    lookStudio?.syncDockLayout();
+  });
   tauri.event.listen("skin-changed", (e) => {
     avatarReady = setSkin(e.payload);
+    lookStudio?.refresh?.();
   });
-  tauri.core
-    .invoke("get_skin")
-    .then((name) => {
-      avatarReady = setSkin(name);
-    })
-    .catch(() => {});
-
-  poll();
-  setInterval(poll, POLL_MS);
+  tauri.event.listen("unlocks-changed", () => {
+    void reloadCosmetics().then(() => lookStudio?.refresh?.());
+  });
+  void (async () => {
+    await avatarReady;
+    const p = await progressStore.load();
+    if (p.last_done_key) lastEventKey = p.last_done_key;
+    await poll();
+    setInterval(poll, POLL_MS);
+  })();
 } else {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     avatarReady = setSkin(SKIN_ORDER[(SKIN_ORDER.indexOf(skinName) + 1) % SKIN_ORDER.length]);
   });
-  wirePointer(poke);
+  wirePetPointer({
+    stage: stageEl,
+    hud,
+    tauri: null,
+    onClick: schedulePetClick,
+    particles,
+    getSparkleCenter: sparkleCenter,
+  });
 
   const pinned = previewParams.get("state");
   const fake = (s, i) =>
@@ -414,6 +560,10 @@ if (tauri) {
     });
 
   avatarReady.then(() => {
+    if (previewParams.get("studio") === "1") {
+      lookStudio?.openStudio();
+      lookStudio?.syncDockLayout();
+    }
     if (pinned && VALID_STATES.has(pinned)) {
       fake(pinned, 0);
       if (pinned === "done") setInterval(() => fake(pinned, Math.random()), 2600);

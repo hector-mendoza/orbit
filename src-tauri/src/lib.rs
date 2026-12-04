@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -10,16 +11,46 @@ use tauri::{
 use tauri_plugin_autostart::ManagerExt;
 
 /// Skins the window can render, in the order the tray menu lists them.
-const SKINS: [(&str, &str); 6] = [
+const SKINS: [(&str, &str); 8] = [
     ("planet", "Moony"),
     ("cat", "Loaf"),
     ("ghost", "Boo"),
     ("bloub", "Ink"),
     ("gloop", "Jelly"),
     ("spark", "Spark"),
+    ("dino", "Dino"),
+    ("drone", "Drone"),
 ];
 const DEFAULT_SKIN: &str = "planet";
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
+
+fn read_unlocked_set() -> HashSet<String> {
+    read_string_array("unlocked").into_iter().collect()
+}
+
+/// When Some, skin is gated until that unlock id is in config.
+fn skin_unlock_requirement(id: &str) -> Option<&'static str> {
+    match id {
+        "dino" => Some("skin:dino"),
+        "drone" => Some("skin:drone"),
+        _ => None,
+    }
+}
+
+fn is_skin_unlocked(id: &str, unlocked: &HashSet<String>) -> bool {
+    match skin_unlock_requirement(id) {
+        Some(req) => unlocked.contains(req),
+        None => true,
+    }
+}
+
+fn skin_tray_label(base: &str, locked: bool) -> String {
+    if locked {
+        format!("{base} (locked)")
+    } else {
+        base.to_string()
+    }
+}
 
 /// Tray check items, kept so the ticks can be updated when the skin changes from
 /// anywhere — the tray itself, or a right-click on the window.
@@ -35,6 +66,28 @@ const DOCK_EDGE_ITEMS: [(&str, &str); 5] = [
     ("top", "Top"),
     ("bottom", "Bottom"),
 ];
+
+fn skin_tray_name(id: &str) -> Option<&'static str> {
+    SKINS
+        .iter()
+        .find(|(sid, _)| *sid == id)
+        .map(|(_, label)| *label)
+}
+
+fn sync_skin_unlock_menu(app: &tauri::AppHandle) {
+    let unlocked = read_unlocked_set();
+    if let Some(menu) = app.try_state::<SkinMenu>() {
+        if let Ok(items) = menu.0.lock() {
+            for (id, item) in items.iter() {
+                let locked = !is_skin_unlocked(id, &unlocked);
+                let _ = item.set_enabled(!locked);
+                if let Some(base) = skin_tray_name(id) {
+                    let _ = item.set_text(skin_tray_label(base, locked));
+                }
+            }
+        }
+    }
+}
 
 fn sync_dock_edge_menu(app: &tauri::AppHandle, edge: &str) {
     // Tray only offers cardinal edges + Free; corner docks clear all ticks.
@@ -129,6 +182,59 @@ fn read_merged_status() -> Option<serde_json::Value> {
 
 fn config_path() -> PathBuf {
     orb_dir().join("config.json")
+}
+
+fn progress_path() -> PathBuf {
+    orb_dir().join("progress.json")
+}
+
+fn default_progress() -> serde_json::Value {
+    serde_json::json!({
+        "sessions_done": 0,
+        "active_ms": 0,
+        "skins_tried": [],
+        "seen_unlocks": [],
+        "last_done_key": ""
+    })
+}
+
+fn read_progress_value() -> serde_json::Value {
+    std::fs::read_to_string(progress_path())
+        .ok()
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .filter(|v| v.is_object())
+        .unwrap_or_else(default_progress)
+}
+
+fn write_progress_value(progress: serde_json::Value) {
+    if std::fs::create_dir_all(orb_dir()).is_err() {
+        return;
+    }
+    if let Ok(body) = serde_json::to_string(&progress) {
+        let _ = std::fs::write(progress_path(), format!("{body}\n"));
+    }
+}
+
+fn read_string_array(key: &str) -> Vec<String> {
+    read_config()
+        .get(key)
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|item| item.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn read_optional_string(key: &str) -> Option<String> {
+    read_config().get(key).and_then(|v| {
+        if v.is_null() {
+            None
+        } else {
+            v.as_str().map(str::to_owned)
+        }
+    })
 }
 
 fn read_config() -> serde_json::Map<String, serde_json::Value> {
@@ -331,6 +437,10 @@ fn set_skin(app: tauri::AppHandle, name: String) {
     if !SKINS.iter().any(|(id, _)| *id == name) {
         return;
     }
+    let unlocked = read_unlocked_set();
+    if !is_skin_unlocked(&name, &unlocked) {
+        return;
+    }
     write_skin(&name);
 
     if let Some(menu) = app.try_state::<SkinMenu>() {
@@ -380,6 +490,59 @@ fn set_dock_edge(app: tauri::AppHandle, edge: String) {
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
+}
+
+#[tauri::command]
+fn read_progress() -> serde_json::Value {
+    read_progress_value()
+}
+
+#[tauri::command]
+fn write_progress(progress: serde_json::Value) {
+    if !progress.is_object() {
+        write_progress_value(default_progress());
+        return;
+    }
+    write_progress_value(progress);
+}
+
+#[tauri::command]
+fn get_tint() -> Option<String> {
+    read_optional_string("tint")
+}
+
+#[tauri::command]
+fn set_tint(tint: Option<String>) {
+    match tint {
+        None => write_config_key("tint", serde_json::Value::Null),
+        Some(value) => write_config_key("tint", serde_json::Value::String(value)),
+    }
+}
+
+#[tauri::command]
+fn get_accessory() -> Option<String> {
+    read_optional_string("accessory")
+}
+
+#[tauri::command]
+fn set_accessory(accessory: Option<String>) {
+    match accessory {
+        None => write_config_key("accessory", serde_json::Value::Null),
+        Some(value) => write_config_key("accessory", serde_json::Value::String(value)),
+    }
+}
+
+#[tauri::command]
+fn get_unlocked() -> Vec<String> {
+    read_string_array("unlocked")
+}
+
+#[tauri::command]
+fn set_unlocked(app: tauri::AppHandle, ids: Vec<String>) {
+    let value: Vec<serde_json::Value> = ids.into_iter().map(serde_json::Value::String).collect();
+    write_config_key("unlocked", serde_json::Value::Array(value));
+    sync_skin_unlock_menu(&app);
+    let _ = app.emit("unlocks-changed", ());
 }
 
 /// Opens the Buy Me a Coffee page in the default browser.
@@ -455,6 +618,14 @@ pub fn run() {
             get_dock_edge,
             set_dock_edge,
             write_ui_debug,
+            read_progress,
+            write_progress,
+            get_tint,
+            set_tint,
+            get_accessory,
+            set_accessory,
+            get_unlocked,
+            set_unlocked,
             quit
         ])
         .setup(|app| {
@@ -463,18 +634,21 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let current = read_skin();
+            let unlocked = read_unlocked_set();
 
             // The window has no decorations and is hidden from the dock/taskbar, so the
             // tray is the only reliable way to quit, hide, re-find, or restyle the orb.
             let mut skin_items = Vec::new();
             for (id, label) in SKINS {
+                let locked = !is_skin_unlocked(id, &unlocked);
+                let tray_label = skin_tray_label(label, locked);
                 skin_items.push((
                     id.to_string(),
                     CheckMenuItem::with_id(
                         app,
                         format!("skin:{id}"),
-                        label,
-                        true,
+                        tray_label,
+                        !locked,
                         id == current,
                         None::<&str>,
                     )?,
@@ -485,6 +659,11 @@ pub fn run() {
                 .map(|(_, item)| item as &dyn tauri::menu::IsMenuItem<Wry>)
                 .collect();
             let skin_menu = Submenu::with_items(app, "Look", true, &skin_refs)?;
+
+            let look_studio =
+                MenuItem::with_id(app, "look-studio", "Look studio", true, None::<&str>)?;
+            let open_project_item =
+                MenuItem::with_id(app, "open-project", "Open project", true, None::<&str>)?;
 
             let launch_on = app.autolaunch().is_enabled().unwrap_or(false);
             let login_item = CheckMenuItem::with_id(
@@ -540,6 +719,8 @@ pub fn run() {
                 app,
                 &[
                     &skin_menu,
+                    &look_studio,
+                    &open_project_item,
                     &sep,
                     &compact_item,
                     &pin_menu,
@@ -565,7 +746,12 @@ pub fn run() {
                 .on_menu_event(move |app, event| {
                     let id = event.id.as_ref();
                     if let Some(name) = id.strip_prefix("skin:") {
-                        set_skin(app.clone(), name.to_string());
+                        let unlocked = read_unlocked_set();
+                        if is_skin_unlocked(name, &unlocked)
+                            && SKINS.iter().any(|(id, _)| *id == name)
+                        {
+                            set_skin(app.clone(), name.to_string());
+                        }
                         return;
                     }
                     if let Some(edge) = id.strip_prefix("dock:") {
@@ -590,6 +776,17 @@ pub fn run() {
                         }
                         "quit" => app.exit(0),
                         "coffee" => open_support_url(),
+                        "look-studio" => {
+                            if let Some(w) = app.get_webview_window("orb") {
+                                let _ = w.show();
+                                let _ = w.set_always_on_top(true);
+                                let _ = show_toggle.set_text("Hide orb");
+                            }
+                            let _ = app.emit("look-studio-open", ());
+                        }
+                        "open-project" => {
+                            let _ = open_project();
+                        }
                         "toggle-visible" => {
                             if let Some(w) = app.get_webview_window("orb") {
                                 let visible = w.is_visible().unwrap_or(true);
