@@ -144,21 +144,28 @@ html.compact {
 
 .orbit-cosmetic-accessory {
   position: absolute;
-  top: 2%;
+  /* Blender sprite includes headroom; sit a bit above the Avatar Lab crown. */
+  top: -6%;
   left: 50%;
-  width: 46%;
-  max-width: 108px;
+  width: 58%;
+  max-width: 128px;
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 3;
   line-height: 0;
-  /* Solid SVG strokes only — no filter on transparent WKWebView layers. */
+}
+
+.orbit-cosmetic-accessory img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* No CSS filter — WKWebView + transparent windows blacks out filtered layers. */
 }
 
 html.compact .orbit-cosmetic-accessory {
-  width: 50%;
-  max-width: 72px;
-  top: 0;
+  width: 62%;
+  max-width: 88px;
+  top: -4%;
 }
 
 #confetti {
