@@ -21,6 +21,8 @@ import {
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
+import { createAppProgressStore } from "./progress.js";
+import { applyUnlockLadder } from "./unlock-sync.js";
 
 function avatarPixelSize() {
   const compact =
@@ -65,6 +67,8 @@ function tearDownConfettiCanvas() {
 // ------------------------------------------------------------------ skin state
 
 let skinName = DEFAULT_SKIN;
+/** Last unlock ids granted this session (for future toast wiring). */
+let lastGrantedUnlocks = [];
 let avatar = null;
 let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
@@ -153,15 +157,21 @@ async function remountForSize() {
 
 async function setSkin(name) {
   if (!SKINS[name]) return;
-  if (name === skinName && avatar) return;
-  skinName = name;
-  try {
-    const character = await loadCharacter(skinName);
-    mountAvatar(character, currentState);
-  } catch (err) {
-    console.error("setSkin failed", err);
-    mountFallbackPet(err?.message || err);
-    flashHud("skin error");
+  const unchanged = name === skinName && avatar;
+  if (!unchanged) {
+    skinName = name;
+    try {
+      const character = await loadCharacter(skinName);
+      mountAvatar(character, currentState);
+    } catch (err) {
+      console.error("setSkin failed", err);
+      mountFallbackPet(err?.message || err);
+      flashHud("skin error");
+    }
+  }
+  if (progressStore) {
+    await progressStore.recordSkin(name);
+    await captureUnlocks(await applyUnlockLadder(progressStore, invoke));
   }
 }
 
@@ -241,7 +251,17 @@ function flashHud(text, ms = 1600) {
   syncHud(text);
 }
 
-function ingest(payload) {
+async function captureUnlocks(result) {
+  const ids = result?.newlyGranted ?? [];
+  if (ids.length) {
+    lastGrantedUnlocks = ids;
+    window.__orbitLastUnlocks = ids;
+    console.info("orbit-unlocks", ids);
+  }
+  return ids;
+}
+
+async function ingest(payload) {
   const raw = payload && payload.status;
   const state = raw && raw.state;
 
@@ -269,22 +289,35 @@ function ingest(payload) {
   }
 
   const key = `${state}|${raw.timestamp}|${raw.session_id}`;
-  if (state === "done" && key !== lastEventKey) {
+  const doneEdge = state === "done" && key !== lastEventKey;
+  if (doneEdge) {
     celebrate(particles, GRID_W / 2, GRID_H * 0.28);
     avatar?.poke("spin");
   }
   lastEventKey = key;
 
   applyState(state);
+
+  if (progressStore) {
+    if (state === "working" || state === "waiting") {
+      await progressStore.tickActive(POLL_MS);
+    }
+    if (doneEdge) {
+      await progressStore.incrementSessions();
+    }
+    await captureUnlocks(await applyUnlockLadder(progressStore, invoke));
+  }
 }
 
 // ------------------------------------------------------------------- wiring up
 
 const tauri = window.__TAURI__;
+const invoke = tauri?.core?.invoke?.bind(tauri.core) ?? null;
+const progressStore = createAppProgressStore(invoke);
 
 async function poll() {
   try {
-    ingest(await tauri.core.invoke("read_status"));
+    await ingest(await tauri.core.invoke("read_status"));
   } catch (err) {
     console.error("read_status failed", err);
     applyState("idle");

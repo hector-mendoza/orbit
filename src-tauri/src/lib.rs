@@ -131,6 +131,58 @@ fn config_path() -> PathBuf {
     orb_dir().join("config.json")
 }
 
+fn progress_path() -> PathBuf {
+    orb_dir().join("progress.json")
+}
+
+fn default_progress() -> serde_json::Value {
+    serde_json::json!({
+        "sessions_done": 0,
+        "active_ms": 0,
+        "skins_tried": [],
+        "seen_unlocks": []
+    })
+}
+
+fn read_progress_value() -> serde_json::Value {
+    std::fs::read_to_string(progress_path())
+        .ok()
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .filter(|v| v.is_object())
+        .unwrap_or_else(default_progress)
+}
+
+fn write_progress_value(progress: serde_json::Value) {
+    if std::fs::create_dir_all(orb_dir()).is_err() {
+        return;
+    }
+    if let Ok(body) = serde_json::to_string(&progress) {
+        let _ = std::fs::write(progress_path(), format!("{body}\n"));
+    }
+}
+
+fn read_string_array(key: &str) -> Vec<String> {
+    read_config()
+        .get(key)
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|item| item.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn read_optional_string(key: &str) -> Option<String> {
+    read_config().get(key).and_then(|v| {
+        if v.is_null() {
+            None
+        } else {
+            v.as_str().map(str::to_owned)
+        }
+    })
+}
+
 fn read_config() -> serde_json::Map<String, serde_json::Value> {
     std::fs::read_to_string(config_path())
         .ok()
@@ -382,6 +434,57 @@ fn quit(app: tauri::AppHandle) {
     app.exit(0);
 }
 
+#[tauri::command]
+fn read_progress() -> serde_json::Value {
+    read_progress_value()
+}
+
+#[tauri::command]
+fn write_progress(progress: serde_json::Value) {
+    if !progress.is_object() {
+        write_progress_value(default_progress());
+        return;
+    }
+    write_progress_value(progress);
+}
+
+#[tauri::command]
+fn get_tint() -> Option<String> {
+    read_optional_string("tint")
+}
+
+#[tauri::command]
+fn set_tint(tint: Option<String>) {
+    match tint {
+        None => write_config_key("tint", serde_json::Value::Null),
+        Some(value) => write_config_key("tint", serde_json::Value::String(value)),
+    }
+}
+
+#[tauri::command]
+fn get_accessory() -> Option<String> {
+    read_optional_string("accessory")
+}
+
+#[tauri::command]
+fn set_accessory(accessory: Option<String>) {
+    match accessory {
+        None => write_config_key("accessory", serde_json::Value::Null),
+        Some(value) => write_config_key("accessory", serde_json::Value::String(value)),
+    }
+}
+
+#[tauri::command]
+fn get_unlocked() -> Vec<String> {
+    read_string_array("unlocked")
+}
+
+#[tauri::command]
+fn set_unlocked(ids: Vec<String>) {
+    let value: Vec<serde_json::Value> = ids.into_iter().map(serde_json::Value::String).collect();
+    write_config_key("unlocked", serde_json::Value::Array(value));
+}
+
 /// Opens the Buy Me a Coffee page in the default browser.
 ///
 /// Same approach as `open_project`: spawn a known binary with the URL as an argument,
@@ -455,6 +558,14 @@ pub fn run() {
             get_dock_edge,
             set_dock_edge,
             write_ui_debug,
+            read_progress,
+            write_progress,
+            get_tint,
+            set_tint,
+            get_accessory,
+            set_accessory,
+            get_unlocked,
+            set_unlocked,
             quit
         ])
         .setup(|app| {
