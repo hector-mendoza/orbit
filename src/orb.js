@@ -200,6 +200,48 @@ const particles = [];
 let currentState = "idle";
 let lastFrame = performance.now();
 let hudFlashUntil = 0;
+const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+let lastPointer = { x: cssW / 2, y: cssH / 2 };
+let pointerVelocity = { x: 0, y: 0 };
+let lastPointerTs = performance.now();
+let motionEnergy = 0;
+let motionTilt = { x: 0, y: 0 };
+let sparkColor = "#9ec7ff";
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+/** Soft motion trail sparks reuse the confetti particle list/canvas. */
+function spawnMotionSpark() {
+  if (prefersReducedMotion) return;
+  if (currentState === "idle") return;
+  let trailCount = 0;
+  for (const p of particles) if (p.trail) trailCount += 1;
+  if (trailCount >= 18) return;
+  const travel = Math.hypot(pointerVelocity.x, pointerVelocity.y);
+  if (travel < 0.06) return;
+  particles.push({
+    x: GRID_W / 2 + (Math.random() - 0.5) * 14,
+    y: GRID_H * 0.4 + (Math.random() - 0.5) * 10,
+    vx: -pointerVelocity.x * 0.02 + (Math.random() - 0.5) * 0.012,
+    vy: -pointerVelocity.y * 0.016 + 0.004 + (Math.random() - 0.5) * 0.008,
+    gravity: 0.00004,
+    life: 0.55 + Math.random() * 0.35,
+    decay: 0.0018 + Math.random() * 0.0012,
+    color: sparkColor,
+    phase: Math.random() * Math.PI * 2,
+    spin: 0.003 + Math.random() * 0.005,
+    trail: true,
+  });
+}
+
+function syncMotionDecor() {
+  root.style.setProperty("--motion-energy", motionEnergy.toFixed(3));
+  root.style.setProperty("--tilt-x", `${motionTilt.x.toFixed(2)}deg`);
+  root.style.setProperty("--tilt-y", `${motionTilt.y.toFixed(2)}deg`);
+  root.style.setProperty("--chip-pop", String(currentState === "working" ? 1 : 0.86 + motionEnergy * 0.24));
+}
 
 function poke() {
   avatar?.poke("bounce");
@@ -227,8 +269,24 @@ function render(now) {
 
   if (hudFlashUntil && now >= hudFlashUntil) {
     hudFlashUntil = 0;
+    hud.dataset.flash = "0";
     syncHud();
   }
+
+  motionEnergy = clamp(motionEnergy * Math.pow(0.985, dt / 16), 0, 1);
+  pointerVelocity.x *= Math.pow(0.9, dt / 16);
+  pointerVelocity.y *= Math.pow(0.9, dt / 16);
+
+  if (!prefersReducedMotion) {
+    motionTilt.x = motionTilt.x * Math.pow(0.86, dt / 16) + pointerVelocity.y * 0.85;
+    motionTilt.y = motionTilt.y * Math.pow(0.86, dt / 16) + pointerVelocity.x * -1.05;
+    motionTilt.x = clamp(motionTilt.x, -5.5, 5.5);
+    motionTilt.y = clamp(motionTilt.y, -7.5, 7.5);
+  } else {
+    motionTilt.x = 0;
+    motionTilt.y = 0;
+  }
+  syncMotionDecor();
 
   stepConfetti(particles, dt);
   if (particles.length) {
@@ -258,23 +316,29 @@ function syncHud(flashText) {
   if (flashText) {
     hud.hidden = false;
     hudState.textContent = flashText;
+    hud.dataset.flash = "1";
     return;
   }
   if (currentState === "working") {
     hud.hidden = false;
     hudState.textContent = "working";
+    hud.dataset.flash = "0";
     return;
   }
   hud.hidden = true;
   hudState.textContent = "";
+  hud.dataset.flash = "0";
 }
 
 function applyState(state) {
   const prev = currentState;
   const next = VALID_STATES.has(state) ? state : "idle";
   const changed = next !== currentState;
+  root.classList.remove(`state-${currentState}`);
   currentState = next;
+  root.classList.add(`state-${currentState}`);
   const cfg = STATES[currentState] ?? STATES.idle;
+  sparkColor = cfg.glow;
   root.style.setProperty("--glow-color", cfg.glow);
   if (changed) {
     avatar?.setState(pickAvatarState(currentState));
@@ -436,6 +500,22 @@ if (!tauri) {
 
 window.addEventListener("orbit-compact", () => {
   avatarReady = remountForSize();
+});
+
+window.addEventListener("mousemove", (e) => {
+  const now = performance.now();
+  const dt = Math.max(8, now - lastPointerTs);
+  lastPointerTs = now;
+  const dx = e.clientX - lastPointer.x;
+  const dy = e.clientY - lastPointer.y;
+  lastPointer = { x: e.clientX, y: e.clientY };
+  pointerVelocity.x = clamp((dx / dt) * 0.25 + pointerVelocity.x * 0.3, -4, 4);
+  pointerVelocity.y = clamp((dy / dt) * 0.25 + pointerVelocity.y * 0.3, -4, 4);
+  const speed = Math.hypot(dx, dy) / dt;
+  if (speed > 0.035) {
+    motionEnergy = clamp(motionEnergy + speed * 0.16, 0, 1);
+    if (Math.random() < 0.5) spawnMotionSpark();
+  }
 });
 
 applyState("idle");
