@@ -29,6 +29,7 @@ import { createAppProgressStore } from "./progress.js";
 import { applyUnlockLadder } from "./unlock-sync.js";
 import { loadCosmetics } from "./cosmetics-config.js";
 import { applyCosmetics } from "./cosmetics.js";
+import { createLookStudio } from "./look-studio.js";
 
 function avatarPixelSize() {
   const compact =
@@ -101,6 +102,30 @@ function settleAfterMsFor(state) {
 
 function applyCosmeticsToHost() {
   applyCosmetics(host, cosmeticsState);
+}
+
+function patchCosmetics(partial) {
+  cosmeticsState = { ...cosmeticsState, ...partial };
+  applyCosmeticsToHost();
+}
+
+let lookStudio = null;
+
+async function onStudioSkinPick(name) {
+  if (!SKINS[name]) return;
+  avatarReady = setSkin(name);
+  if (invoke) await invoke("set_skin", { name });
+}
+
+async function openProject() {
+  if (!tauri) return;
+  try {
+    const opened = await tauri.core.invoke("open_project");
+    flashHud(`opening ${opened}`);
+  } catch (err) {
+    console.error("open_project failed", err);
+    flashHud("no project");
+  }
 }
 
 function overlayPreviewCosmetics(params) {
@@ -328,10 +353,14 @@ function flashHud(text, ms = 1600) {
 
 async function captureUnlocks(result) {
   const ids = result?.newlyGranted ?? [];
+  if (result?.unlocked) {
+    cosmeticsState = { ...cosmeticsState, unlocked: result.unlocked };
+  }
   if (ids.length) {
     lastGrantedUnlocks = ids;
     window.__orbitLastUnlocks = ids;
     console.info("orbit-unlocks", ids);
+    lookStudio?.refresh?.();
   }
   return ids;
 }
@@ -536,6 +565,21 @@ avatarReady = (async () => {
   }
 })();
 
+lookStudio = createLookStudio({
+  attachTo: document.body,
+  invoke,
+  getSkin: () => skinName,
+  onSkinPick: onStudioSkinPick,
+  getCosmetics: () => cosmeticsState,
+  applyCosmetics: patchCosmetics,
+});
+
+hud.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (hud.hidden || !tauri) return;
+  void openProject();
+});
+
 if (tauri) {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -552,13 +596,8 @@ if (tauri) {
       return;
     }
     poke();
-    try {
-      const opened = await tauri.core.invoke("open_project");
-      flashHud(`opening ${opened}`);
-    } catch (err) {
-      console.error("open_project failed", err);
-      flashHud("no project");
-    }
+    lookStudio?.openStudio();
+    lookStudio?.syncDockLayout();
   });
 
   window.OrbitDock?.initDock();
@@ -566,8 +605,16 @@ if (tauri) {
   tauri.event.listen("open-color-studio", () => {
     colorStudio.toggle();
   });
+  tauri.event.listen("look-studio-open", () => {
+    lookStudio?.openStudio();
+    lookStudio?.syncDockLayout();
+  });
+  tauri.event.listen("dock-edge-changed", () => {
+    lookStudio?.syncDockLayout();
+  });
   tauri.event.listen("skin-changed", (e) => {
     avatarReady = setSkin(e.payload);
+    lookStudio?.refresh?.();
   });
 
   poll();
@@ -581,6 +628,8 @@ if (tauri) {
   wirePointer(() => {
     if (studioTookClick()) return;
     poke();
+    lookStudio?.openStudio();
+    lookStudio?.syncDockLayout();
   });
 
   const pinned = previewParams.get("state");
@@ -595,6 +644,10 @@ if (tauri) {
     });
 
   avatarReady.then(() => {
+    if (previewParams.get("studio") === "1") {
+      lookStudio?.openStudio();
+      lookStudio?.syncDockLayout();
+    }
     if (pinned && VALID_STATES.has(pinned)) {
       fake(pinned, 0);
       if (pinned === "done") setInterval(() => fake(pinned, Math.random()), 2600);

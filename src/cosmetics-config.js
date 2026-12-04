@@ -62,8 +62,8 @@ let previewUnlocked = [];
 export async function loadCosmetics(invoke) {
   if (!invoke) {
     return {
-      tint: null,
-      accessory: null,
+      tint: previewTint,
+      accessory: previewAccessory,
       unlocked: normalizeUnlocked(previewUnlocked),
     };
   }
@@ -82,4 +82,37 @@ export async function saveUnlocked(invoke, unlocked) {
     return;
   }
   await invoke("set_unlocked", { ids });
+}
+
+/** @type {string | null} */
+let previewTint = null;
+/** @type {string | null} */
+let previewAccessory = null;
+
+export async function saveTint(invoke, tint) {
+  const normalized =
+    tint === null || tint === undefined || tint === ""
+      ? null
+      : typeof tint === "string"
+        ? tint
+        : null;
+  if (!invoke) {
+    previewTint = normalized;
+    return;
+  }
+  await invoke("set_tint", { tint: normalized });
+}
+
+export async function saveAccessory(invoke, accessory) {
+  const normalized =
+    accessory === null || accessory === undefined || accessory === ""
+      ? null
+      : typeof accessory === "string"
+        ? accessory
+        : null;
+  if (!invoke) {
+    previewAccessory = normalized;
+    return;
+  }
+  await invoke("set_accessory", { accessory: normalized });
 }

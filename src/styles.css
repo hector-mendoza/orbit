@@ -311,6 +311,195 @@ html.color-studio-open #stage {
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+.look-studio {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.look-studio[hidden] {
+  display: none !important;
+}
+
+.look-studio__backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(8, 8, 14, 0.42);
+  cursor: pointer;
+}
+
+.look-studio__panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 232px);
+  max-height: calc(100% - 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 7px;
+  border-radius: 12px;
+  background: rgba(24, 22, 32, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.look-studio[data-dock="left"] {
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+
+.look-studio[data-dock="right"] {
+  justify-content: flex-end;
+  padding-right: 10px;
+}
+
+.look-studio[data-dock="top"] {
+  align-items: flex-start;
+  padding-top: 10px;
+}
+
+.look-studio[data-dock="bottom"] {
+  align-items: flex-end;
+  padding-bottom: 10px;
+}
+
+.look-studio__head {
+  flex: none;
+}
+
+.look-studio__title {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8e2d8;
+}
+
+.look-studio__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+
+.look-studio__label {
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(232, 226, 216, 0.55);
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+.look-studio__skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.look-studio__skin {
+  font: inherit;
+  font-size: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3eee6;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.look-studio__skin--active {
+  border-color: color-mix(in srgb, var(--glow-color) 55%, #fff);
+  background: color-mix(in srgb, var(--glow-color) 18%, transparent);
+}
+
+.look-studio__skin--locked:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.look-studio__chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.look-studio__chip {
+  font: inherit;
+  font-size: 8px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3eee6;
+  cursor: pointer;
+}
+
+.look-studio__chip--active {
+  border-color: color-mix(in srgb, var(--glow-color) 55%, #fff);
+}
+
+.look-studio__chip--swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--swatch, #ccc);
+}
+
+.look-studio__chip--locked:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.look-studio__acc-row .look-studio__acc {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.look-studio__foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.look-studio__done {
+  font: inherit;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f3ec;
+  cursor: pointer;
+}
+
+html.compact .look-studio__panel {
+  width: min(100%, 148px);
+  padding: 6px 7px 5px;
+}
+
+html.compact .look-studio__skin {
+  font-size: 7px;
+  padding: 4px 5px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #glow,
   #stage,

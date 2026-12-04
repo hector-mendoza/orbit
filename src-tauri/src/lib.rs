@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -13,6 +14,40 @@ mod skins_catalog;
 use skins_catalog::{DEFAULT_SKIN, SKINS};
 
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
+
+/// Tray-only locked skins (Task 4 adds render ids to `SKINS`).
+const LOCKED_SKIN_MENU: [(&str, &str, &str); 2] = [
+    ("dino", "Dino", "skin:dino"),
+    ("drone", "Drone", "skin:drone"),
+];
+
+fn read_unlocked_set() -> HashSet<String> {
+    read_string_array("unlocked").into_iter().collect()
+}
+
+/// When Some, skin is gated until that unlock id is in config.
+fn skin_unlock_requirement(id: &str) -> Option<&'static str> {
+    match id {
+        "dino" => Some("skin:dino"),
+        "drone" => Some("skin:drone"),
+        _ => None,
+    }
+}
+
+fn is_skin_unlocked(id: &str, unlocked: &HashSet<String>) -> bool {
+    match skin_unlock_requirement(id) {
+        Some(req) => unlocked.contains(req),
+        None => true,
+    }
+}
+
+fn skin_tray_label(base: &str, locked: bool) -> String {
+    if locked {
+        format!("{base} (locked)")
+    } else {
+        base.to_string()
+    }
+}
 
 /// Tray check items, kept so the ticks can be updated when the skin changes from
 /// anywhere — the tray itself, or a right-click on the window.
@@ -458,6 +493,10 @@ fn set_skin(app: tauri::AppHandle, name: String) {
     if !SKINS.iter().any(|(id, _)| *id == name) {
         return;
     }
+    let unlocked = read_unlocked_set();
+    if !is_skin_unlocked(&name, &unlocked) {
+        return;
+    }
     write_skin(&name);
 
     if let Some(menu) = app.try_state::<SkinMenu>() {
@@ -651,19 +690,37 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let current = read_skin();
+            let unlocked = read_unlocked_set();
 
             // The window has no decorations and is hidden from the dock/taskbar, so the
             // tray is the only reliable way to quit, hide, re-find, or restyle the orb.
             let mut skin_items = Vec::new();
             for &(id, label) in SKINS {
+                let locked = !is_skin_unlocked(id, &unlocked);
+                let tray_label = skin_tray_label(label, locked);
                 skin_items.push((
                     id.to_string(),
                     CheckMenuItem::with_id(
                         app,
                         format!("skin:{id}"),
-                        label,
-                        true,
+                        tray_label,
+                        !locked,
                         id == current,
+                        None::<&str>,
+                    )?,
+                ));
+            }
+            for (id, label, unlock_id) in LOCKED_SKIN_MENU {
+                let locked = !unlocked.contains(unlock_id);
+                let tray_label = skin_tray_label(label, locked);
+                skin_items.push((
+                    id.to_string(),
+                    CheckMenuItem::with_id(
+                        app,
+                        format!("skin:{id}"),
+                        tray_label,
+                        !locked,
+                        false,
                         None::<&str>,
                     )?,
                 ));
@@ -677,6 +734,11 @@ pub fn run() {
                 skin_refs.push(item);
             }
             let skin_menu = Submenu::with_items(app, "Look", true, &skin_refs)?;
+
+            let look_studio =
+                MenuItem::with_id(app, "look-studio", "Look studio", true, None::<&str>)?;
+            let open_project_item =
+                MenuItem::with_id(app, "open-project", "Open project", true, None::<&str>)?;
 
             let launch_on = app.autolaunch().is_enabled().unwrap_or(false);
             let login_item = CheckMenuItem::with_id(
@@ -732,6 +794,8 @@ pub fn run() {
                 app,
                 &[
                     &skin_menu,
+                    &look_studio,
+                    &open_project_item,
                     &sep,
                     &compact_item,
                     &pin_menu,
@@ -757,7 +821,12 @@ pub fn run() {
                 .on_menu_event(move |app, event| {
                     let id = event.id.as_ref();
                     if let Some(name) = id.strip_prefix("skin:") {
-                        set_skin(app.clone(), name.to_string());
+                        let unlocked = read_unlocked_set();
+                        if is_skin_unlocked(name, &unlocked)
+                            && SKINS.iter().any(|(id, _)| *id == name)
+                        {
+                            set_skin(app.clone(), name.to_string());
+                        }
                         return;
                     }
                     if id == "color-studio" {
@@ -795,6 +864,12 @@ pub fn run() {
                         }
                         "quit" => app.exit(0),
                         "coffee" => open_support_url(),
+                        "look-studio" => {
+                            let _ = app.emit("look-studio-open", ());
+                        }
+                        "open-project" => {
+                            let _ = open_project();
+                        }
                         "toggle-visible" => {
                             if let Some(w) = app.get_webview_window("orb") {
                                 let visible = w.is_visible().unwrap_or(true);
