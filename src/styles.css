@@ -104,6 +104,23 @@ html.compact {
   overflow: visible;
 }
 
+#avatar-host.orbit-silly-blink .bs-avatar,
+#avatar-host.orbit-silly-blink .orbit-avatar {
+  animation: orbit-silly-blink 0.45s ease-in-out;
+  transform-origin: center center;
+}
+
+@keyframes orbit-silly-blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  35%,
+  55% {
+    transform: scaleY(0.12);
+  }
+}
+
 .orbit-cosmetic-accessory {
   position: absolute;
   top: 2%;
