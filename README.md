@@ -194,10 +194,11 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Action | Result |
 | --- | --- |
-| **Click** | Open project folder in editor |
-| **Drag** | Move window |
-| **Right-click** | Cycle skins |
-| **Tray** | Skins, compact size, **Pin to edge**, login item, quit |
+| **Click** | Open **Look studio** (skin / tint / accessories) |
+| **Drag** | Move window (sparkle flourish on a real drag) |
+| **Triple-click** | Silly face blink |
+| **Right-click** | Cycle free skins |
+| **HUD / tray** | **Open project**; tray also has **Look studio**, skins, compact, **Pin to edge**, login, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting
