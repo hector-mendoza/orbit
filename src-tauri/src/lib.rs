@@ -9,17 +9,9 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt;
 
-/// Skins the window can render, in the order the tray menu lists them.
-const SKINS: [(&str, &str); 7] = [
-    ("planet", "Moony"),
-    ("cat", "Loaf"),
-    ("ghost", "Boo"),
-    ("bloub", "Ink"),
-    ("gloop", "Jelly"),
-    ("spark", "Spark"),
-    ("clover", "Clover"),
-];
-const DEFAULT_SKIN: &str = "planet";
+mod skins_catalog;
+use skins_catalog::{DEFAULT_SKIN, SKINS};
+
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
 
 /// Tray check items, kept so the ticks can be updated when the skin changes from
@@ -468,7 +460,7 @@ pub fn run() {
             // The window has no decorations and is hidden from the dock/taskbar, so the
             // tray is the only reliable way to quit, hide, re-find, or restyle the orb.
             let mut skin_items = Vec::new();
-            for (id, label) in SKINS {
+            for &(id, label) in SKINS {
                 skin_items.push((
                     id.to_string(),
                     CheckMenuItem::with_id(

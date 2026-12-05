@@ -28,7 +28,7 @@ npm run gallery     # same server; open http://localhost:4317/gallery.html
 ```
 
 - `?state=waiting` — pin a state instead of cycling
-- `?skin=cat` — pin a skin (`planet`, `cat`, `ghost`, `bloub`, `gloop`, `spark`)
+- `?skin=cat` — pin a skin (any id in `src/skins.js`)
 - `?compact=1` — remount the Avatar Lab pet at the compact SVG size
 
 Move the pointer over the preview: every skin follows it (`followPointer`).
@@ -54,11 +54,12 @@ Avatar Lab catalogue states in `src/config.js` (`AVATAR_STATE`).
 
 ## Adding a skin
 
-A skin is one `.avatar.json` character plus three registrations:
+A skin is one `.avatar.json` character plus one catalogue entry:
 
 1. `src/characters/<id>.avatar.json` — body, colours, face (see the [character authoring guide](https://avatars.bible-strong.app/character-authoring.md))
 2. an entry in `SKINS` / `SKIN_ORDER` in `src/skins.js`
-3. the `SKINS` array in `src-tauri/src/lib.rs` (tray menu)
+
+Then `npm run gen:skins`. The tray list is generated, and the gallery iterates `SKIN_ORDER`. `npm run check:skins` fails if either drifts, or if the README is missing the new id and labels.
 
 Everything else — status polling, confetti, glow, click/drag, pointer gaze — you get for free
 from `orb.js`.

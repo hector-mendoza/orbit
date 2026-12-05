@@ -11,4 +11,4 @@ alwaysApply: true
 - Align versions in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`.
 - Do not restore token accumulation, growth scaling, or hide-project UI.
 - Before finishing: `npm run test:status`, `npm run check:js` when JS/scripts change; `npm run lint:rust` when Rust changes.
-- Skins need three touchpoints: `src/characters/<id>.avatar.json`, `src/skins.js`, tray `SKINS` in `lib.rs`.
+- New skins: `src/characters/<id>.avatar.json` plus one `src/skins.js` entry, then `npm run gen:skins`. `npm run check:skins` fails if the tray catalog, gallery, or README drift.

@@ -21,6 +21,9 @@ jobs:
           node-version: "20"
       # Parse-check every frontend script. Visual behaviour is verified by hand —
       # see the checklist in the PR template.
+      - name: Skin catalogue matches skins.js
+        run: npm run check:skins
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do

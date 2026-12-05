@@ -7,30 +7,37 @@ export const SKINS = {
   planet: {
     label: { en: "Moony", es: "Luni" },
     file: "characters/planet.avatar.json",
+    gallery: { size: 200, hero: true },
   },
   cat: {
     label: { en: "Loaf", es: "Michi" },
     file: "characters/cat.avatar.json",
+    gallery: { size: 150 },
   },
   ghost: {
     label: { en: "Boo", es: "Nube" },
     file: "characters/ghost.avatar.json",
+    gallery: { size: 150 },
   },
   bloub: {
     label: { en: "Ink", es: "Tinta" },
     file: "characters/bloub.avatar.json",
+    gallery: { size: 140 },
   },
   gloop: {
     label: { en: "Jelly", es: "Gomi" },
     file: "characters/gloop.avatar.json",
+    gallery: { size: 140 },
   },
   spark: {
     label: { en: "Spark", es: "Chispa" },
     file: "characters/spark.avatar.json",
+    gallery: { size: 150 },
   },
   clover: {
     label: { en: "Clover", es: "Trebol" },
     file: "characters/clover.avatar.json",
+    gallery: { size: 150, wide: true },
   },
 };
 

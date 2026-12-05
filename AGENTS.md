@@ -33,7 +33,7 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 ## Conventions
 
 - Prefer `npm run preview` before `npm run dev` for visual work.
-- Skins: `.avatar.json` + `src/skins.js` + tray `SKINS` in `src-tauri/src/lib.rs`.
+- Skins: add the character file and one `src/skins.js` entry. Tray copy is generated.
 - After bumping `@bible-strong/avatar-web`, run `npm run vendor:avatar` and commit the
   vendor file; CI diffs it.
 - Hook scripts must exit `0` on every path and write atomically.
@@ -46,3 +46,9 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 - Skin PRs: validate with `@bible-strong/avatar-core`, attach a screenshot, confirm
   default + compact sizes and pointer follow.
 - Match surrounding style; comment *why*, not what.
+
+## Enforced rules
+
+| Rule | Enforced by |
+| --- | --- |
+| One skin catalogue (`src/skins.js`). Tray labels are generated; the gallery and README follow `SKIN_ORDER`. | `npm run check:skins` (`npm run gen:skins` rewrites `src-tauri/src/skins_catalog.rs`) |

@@ -13,7 +13,7 @@
 
 - [ ] `src/characters/<id>.avatar.json` added or updated
 - [ ] Registered in `src/skins.js` (`SKINS` + `SKIN_ORDER`)
-- [ ] Tray entry in `src-tauri/src/lib.rs` `SKINS` array
+- [ ] `npm run gen:skins` updated `src-tauri/src/skins_catalog.rs` (`npm run check:skins` passes)
 - [ ] `validateCharacter` passes
 - [ ] Checked default + compact sizes
 - [ ] All four states: `working`, `waiting`, `done`, `idle`

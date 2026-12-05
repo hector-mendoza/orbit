@@ -43,7 +43,7 @@ Screenshots or a short recording help for anything visual.
 **If you added or changed a skin**
 - [ ] Looks right at default and compact sizes
 - [ ] Character validates with `@bible-strong/avatar-core`'s `validateCharacter`
-- [ ] Registered in `src/skins.js` and the `SKINS` array in `src-tauri/src/lib.rs`
+- [ ] Registered in `src/skins.js`; `npm run check:skins` passes (tray catalog is generated)
 - [ ] Head follows the pointer; silhouette still reads without relying on colour alone
 
 **If you changed the hook script**

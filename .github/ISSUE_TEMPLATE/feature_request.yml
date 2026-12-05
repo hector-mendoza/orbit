@@ -33,6 +33,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Proposing a skin?** Add an Avatar Lab `.avatar.json` under `src/characters/`,
-        register it in `src/skins.js`, and add a tray entry in `src-tauri/src/lib.rs`.
+        **Proposing a skin?** Add an Avatar Lab `.avatar.json` under `src/characters/`
+        and register it in `src/skins.js` (`npm run gen:skins` updates the tray).
         Prefer a silhouette that still reads without relying on colour alone.
