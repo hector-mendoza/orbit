@@ -7,7 +7,7 @@ You verify Orbit work — do not expand scope.
 
 ## Checklist
 
-1. Confirm version alignment if a release bump was intended (`package.json`, `Cargo.toml`, `tauri.conf.json`).
+1. If a release bump was intended, run `npm run check:versions`.
 2. Run relevant checks:
    - Status/hooks: `npm run test:status`
    - JS: `npm run check:js` or `node --check` on touched files

@@ -38,7 +38,6 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
   vendor file; CI diffs it.
 - Hook scripts must exit `0` on every path and write atomically.
 - Do not reintroduce token growth, project HUD clutter, or hide-project toggles.
-- Version stays aligned in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`.
 
 ## PR expectations
 
@@ -52,3 +51,4 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 | Rule | Enforced by |
 | --- | --- |
 | One skin catalogue (`src/skins.js`). Tray labels are generated; the gallery and README follow `SKIN_ORDER`. | `npm run check:skins` (`npm run gen:skins` rewrites `src-tauri/src/skins_catalog.rs`) |
+| Release version matches across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. | `npm run check:versions` |

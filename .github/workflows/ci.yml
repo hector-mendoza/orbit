@@ -24,6 +24,9 @@ jobs:
       - name: Skin catalogue matches skins.js
         run: npm run check:skins
 
+      - name: Release versions agree
+        run: npm run check:versions
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do

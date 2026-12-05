@@ -8,7 +8,6 @@ alwaysApply: true
 - Stack: Tauri 2 (`src-tauri/`) + static frontend (`src/`). Status from local hooks under `~/.claude-orb/`.
 - Prefer browser preview (`npm run preview`) for UI; use `npm run dev` to confirm the real window.
 - Keep hook writers fail-safe: exit 0 always, atomic JSON writes.
-- Align versions in `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`.
 - Do not restore token accumulation, growth scaling, or hide-project UI.
 - Before finishing: `npm run test:status`, `npm run check:js` when JS/scripts change; `npm run lint:rust` when Rust changes.
 - New skins: `src/characters/<id>.avatar.json` plus one `src/skins.js` entry, then `npm run gen:skins`. `npm run check:skins` fails if the tray catalog, gallery, or README drift.
