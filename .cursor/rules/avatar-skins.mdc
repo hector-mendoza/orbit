@@ -4,15 +4,14 @@ description: Avatar Lab skin authoring and registration for Orbit
 
 # Avatar skins
 
-Use when adding or editing creature looks under `src/characters/`, `src/skins.js`, or tray skin lists.
+Use when adding or editing creature looks under `src/characters/` or `src/skins.js`.
 
-## Checklist
+## Registration
 
 1. Author `src/characters/<id>.avatar.json` (Avatar Lab schema).
-2. Register in `SKINS` + `SKIN_ORDER` in `src/skins.js` (en/es labels).
-3. Add `(id, tray label)` to `SKINS` in `src-tauri/src/lib.rs`.
-4. Validate with `@bible-strong/avatar-core` `validateCharacter`.
-5. Preview all four Orbit states and pointer follow; check default + compact.
+2. Add the id to `SKIN_ORDER` and `SKINS` in `src/skins.js` (en/es labels, `file`, optional `gallery` size).
+3. `npm run gen:skins` rewrites the tray catalog. `npm run check:skins` fails if `skins_catalog.rs`, the gallery, or the README drift.
+4. Preview all four Orbit states and pointer follow; check default + compact.
 
 ## Design
 

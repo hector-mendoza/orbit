@@ -9,6 +9,6 @@ globs: src-tauri/**/*.{rs,toml,json}
 - Commands go through `invoke_handler` in `src/lib.rs`. Keep IPC surface minimal.
 - Status merge: freshest timestamp across `~/.claude-orb/sources/*.json` and legacy `status.json`.
 - Config keys in `~/.claude-orb/config.json` (`skin`, `compact`, `dock_edge`, `editor`).
-- Tray skin labels must stay in sync with `src/skins.js` ids (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`).
+- Tray skin ids and labels come from generated `skins_catalog.rs`. Change `src/skins.js`, then `npm run gen:skins`. Do not hand-write a `SKINS` array in `lib.rs`.
 - `cargo fmt` + `cargo clippy --all-targets -- -D warnings` before claiming Rust done.
 - Window size/transparency settings live in `tauri.conf.json`; keep CSP tight.

@@ -47,14 +47,14 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **Six Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark — see [Looks](#looks).
+- **7 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover — see [Looks](#looks).
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
 
 ## Looks
 
-Six Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa.
+7 Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol.
 
 <div align="center">
 
@@ -70,6 +70,7 @@ Six Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni
 | Ink | `bloub` | Dark ink blot |
 | Jelly | `gloop` | Pink gel |
 | Spark | `spark` | Starburst |
+| Clover | `clover` | Lavender clover |
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
@@ -165,7 +166,7 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Key | Default | Purpose |
 | --- | ------- | ------- |
-| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`) |
+| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`/`clover`) |
 | `compact` | `false` | Smaller window **and** Avatar Lab pet (~100px vs 168px) |
 | `dock_edge` | `none` | Pin/tuck to a screen edge (`left`/`right`/`top`/`bottom`, or corners via drag) |
 | `editor` | *(auto)* | App name/binary for click-to-open |

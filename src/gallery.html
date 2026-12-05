@@ -93,33 +93,24 @@
     <div class="bento" id="bento"></div>
     <script type="module">
       import { createAvatar } from "./vendor/avatar-web.js";
-      import { SKINS, skinLabel } from "./skins.js";
-
-      const skins = [
-        { id: "planet", size: 200, hero: true },
-        { id: "cat", size: 150 },
-        { id: "ghost", size: 150 },
-        { id: "bloub", size: 140 },
-        { id: "gloop", size: 140 },
-        { id: "spark", size: 150 },
-        { id: "clover", size: 150, wide: true },
-      ];
+      import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 
       const bento = document.getElementById("bento");
 
-      for (const skin of skins) {
-        const meta = SKINS[skin.id];
-        const title = skinLabel(skin.id);
+      for (const id of SKIN_ORDER) {
+        const meta = SKINS[id];
+        const gallery = meta.gallery ?? {};
+        const title = skinLabel(id);
         const tile = document.createElement("div");
-        tile.className = "tile" + (skin.hero ? " hero" : "") + (skin.wide ? " wide" : "");
-        tile.dataset.skin = skin.id;
+        tile.className = "tile" + (gallery.hero ? " hero" : "") + (gallery.wide ? " wide" : "");
+        tile.dataset.skin = id;
 
         const host = document.createElement("div");
         host.className = "host";
 
         const label = document.createElement("div");
         label.className = "label";
-        label.innerHTML = `<strong>${title}</strong><span>${skin.id}</span>`;
+        label.innerHTML = `<strong>${title}</strong><span>${id}</span>`;
 
         const swatch = document.createElement("div");
         swatch.className = "swatch";
@@ -132,7 +123,7 @@
         createAvatar(host, {
           character,
           state: "working",
-          size: skin.size,
+          size: gallery.size ?? 150,
           followPointer: true,
           ariaLabel: title,
         });
