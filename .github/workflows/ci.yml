@@ -30,6 +30,9 @@ jobs:
       - name: Window size sources agree
         run: npm run check:geometry
 
+      - name: Transparent-window constraints
+        run: npm run check:webview
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do

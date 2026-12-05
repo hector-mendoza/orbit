@@ -53,3 +53,4 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 | One skin catalogue (`src/skins.js`). Tray labels are generated; the gallery and README follow `SKIN_ORDER`. | `npm run check:skins` (`npm run gen:skins` rewrites `src-tauri/src/skins_catalog.rs`) |
 | Release version matches across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. | `npm run check:versions` |
 | Normal window size matches between `DOCK.normalW`/`normalH` in `src/dock.js` and the orb window in `src-tauri/tauri.conf.json`. Copied sizes in agent docs fail the check. | `npm run check:geometry` |
+| No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
