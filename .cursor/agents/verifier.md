@@ -13,6 +13,6 @@ You verify Orbit work — do not expand scope.
    - JS: `npm run check:js` or `node --check` on touched files
    - Rust: `npm run lint:rust` when `src-tauri` changed
    - Vendor: `npm run vendor:avatar` then ensure `src/vendor/avatar-web.js` is clean if the package moved
-3. Grep for regressions the project intentionally removed: `hide_project`, `hide-project`, `accumulate_tokens`, `tokens_total`.
+3. Run `npm run check:removed`.
 4. For UI/skin PRs, confirm four states were considered and `npm run check:skins` passes.
 5. Report pass/fail with exact commands run and any remaining gaps. No speculative refactors.

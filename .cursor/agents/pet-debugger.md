@@ -11,7 +11,7 @@ You debug the desktop pet behaviour in `src/` and how it consumes Tauri status I
 2. Trace status → UI: `read_status` merge in Rust → poll in `orb.js` → `AVATAR_STATE` / glow / HUD.
 3. Dock/compact issues: `dock.js` + tray `set_compact` / `compact-changed` events.
 4. Input: click opens project; drag docks; right-click cycles skins — keep those paths separate.
-5. Prefer minimal fixes; do not reintroduce project HUD, tokens, or hide-project.
+5. Prefer minimal fixes.
 
 ## Useful paths
 
