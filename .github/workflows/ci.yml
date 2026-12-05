@@ -27,6 +27,9 @@ jobs:
       - name: Release versions agree
         run: npm run check:versions
 
+      - name: Window size sources agree
+        run: npm run check:geometry
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do
