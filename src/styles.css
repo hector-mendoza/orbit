@@ -5,8 +5,6 @@
   --creature-w: 220px;
   --creature-h: 200px;
   --glow-size: 190px;
-  --window-w: 248px;
-  --window-h: 236px;
 }
 
 * {
@@ -30,8 +28,6 @@ html.compact {
   --creature-w: 132px;
   --creature-h: 120px;
   --glow-size: 112px;
-  --window-w: 156px;
-  --window-h: 148px;
 }
 
 #stage {
