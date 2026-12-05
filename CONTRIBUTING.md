@@ -144,8 +144,7 @@ release notes explain the workaround. To fix that properly, add the Apple secret
 `APPLE_TEAM_ID`, …) to the repository and reference them in the workflow's `env` — the
 workflow is written so that's the only change needed.
 
-Bump the version in **`package.json`**, **`src-tauri/Cargo.toml`**, and
-**`src-tauri/tauri.conf.json`** before tagging; the tag and the bundle version should agree.
+Bump the version before tagging. `npm run check:versions` fails if the version files disagree, and names the file that is behind.
 
 ## Style
 
