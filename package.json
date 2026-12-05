@@ -19,7 +19,8 @@
     "check:js": "for f in src/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
     "check:versions": "node scripts/check-versions.mjs",
     "check:geometry": "node scripts/check-window-geometry.mjs",
-    "check:webview": "node scripts/check-webview.mjs"
+    "check:webview": "node scripts/check-webview.mjs",
+    "check:removed": "node scripts/check-removed-features.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

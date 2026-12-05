@@ -37,7 +37,6 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 - After bumping `@bible-strong/avatar-web`, run `npm run vendor:avatar` and commit the
   vendor file; CI diffs it.
 - Hook scripts must exit `0` on every path and write atomically.
-- Do not reintroduce token growth, project HUD clutter, or hide-project toggles.
 
 ## PR expectations
 
@@ -54,3 +53,4 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 | Release version matches across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. | `npm run check:versions` |
 | Normal window size matches between `DOCK.normalW`/`normalH` in `src/dock.js` and the orb window in `src-tauri/tauri.conf.json`. Copied sizes in agent docs fail the check. | `npm run check:geometry` |
 | No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
+| No token accumulation (`usage.json`, `tokens_total`, `accumulate_tokens`) and no hide-project toggle (`hide_project`, `hide-project`, `hideProject`). | `npm run check:removed` |

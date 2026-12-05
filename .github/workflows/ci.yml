@@ -33,6 +33,9 @@ jobs:
       - name: Transparent-window constraints
         run: npm run check:webview
 
+      - name: Removed features stay removed
+        run: npm run check:removed
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do
