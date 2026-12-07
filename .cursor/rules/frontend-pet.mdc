@@ -10,5 +10,5 @@ globs: src/**/*.{js,html,css}
 - Skins are Avatar Lab characters loaded via vendored `src/vendor/avatar-web.js` — do not import the npm package from the webview.
 - Pointer gaze: every skin uses `followPointer`; preserve it when editing `orb.js` / skins.
 - Test default and compact sizes.
-- No cards/dashboards in the orb chrome; keep the transparent stage minimal.
+- No cards/dashboards in the orb chrome; keep the transparent stage minimal. Color studio is the one settings sheet (primary / secondary / accent for the current skin). Do not grow it into a dashboard.
 - Parse-check JS with `npm run check:js`. Gallery: `src/gallery.html` via `npm run gallery`.

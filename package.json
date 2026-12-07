@@ -9,6 +9,7 @@
     "tauri": "tauri",
     "install-hooks": "bash scripts/install.sh",
     "test:status": "python3 scripts/test_orbit_status_writer.py",
+    "test:palette": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/palette.test.mjs",
     "preview": "python3 -m http.server 4317 --directory src",
     "gallery": "python3 -m http.server 4317 --directory src",
     "vendor:avatar": "node scripts/vendor-avatar.mjs",

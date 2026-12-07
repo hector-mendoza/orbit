@@ -48,6 +48,7 @@ npm run dev
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
 - **7 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover — see [Looks](#looks).
+- **Color studio** — tray → Look → Color studio recolors the current pet. Primary, secondary, and accent update live; Reset restores that skin's palette. Each skin keeps its own colors.
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
@@ -170,6 +171,7 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | `compact` | `false` | Smaller window **and** Avatar Lab pet (~100px vs 168px) |
 | `dock_edge` | `none` | Pin/tuck to a screen edge (`left`/`right`/`top`/`bottom`, or corners via drag) |
 | `editor` | *(auto)* | App name/binary for click-to-open |
+| `colors` | *(catalogue palette)* | Per-skin overrides, for example `{ "cat": { "primary": "#d45d8c" } }`. Omitted roles stay on the colours in `src/skins.js`. |
 
 ### Status file shape
 
@@ -191,7 +193,8 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | **Click** | Open project folder in editor |
 | **Drag** | Move window |
 | **Right-click** | Cycle skins |
-| **Tray** | Skins, compact size, **Pin to edge**, login item, quit |
+| **Tray → Look → Color studio** | Recolor the current skin. Reset restores its palette. Click the pet or press Escape to close |
+| **Tray** | Skins, Color studio, compact size, **Pin to edge**, login item, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting

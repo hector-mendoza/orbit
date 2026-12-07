@@ -18,6 +18,11 @@ const DOCK = {
   /** Matches a visibly smaller Avatar Lab remount (~100px SVG). */
   compactW: 156,
   compactH: 148,
+  /**
+   * Color studio keeps the normal width (the pet must not jump sideways)
+   * and grows downward so the swatches sit under the creature, not on it.
+   */
+  studioH: 408,
 };
 
 /** @typedef {"none"|"left"|"right"|"top"|"bottom"|"top-left"|"top-right"|"bottom-left"|"bottom-right"} DockEdge */
@@ -26,6 +31,8 @@ let dockEdge = /** @type {DockEdge} */ ("none");
 let dockHovered = false;
 let dockExpanded = false;
 let compactMode = false;
+/** While the color studio is open, don't tuck the taller window off-screen. */
+let studioOpen = false;
 
 /** Ignore move events caused by our own setPosition/setSize. */
 let suppressMoves = 0;
@@ -64,6 +71,7 @@ function applyDockClasses() {
 }
 
 function windowSize() {
+  if (studioOpen) return { w: DOCK.normalW, h: DOCK.studioH };
   return compactMode
     ? { w: DOCK.compactW, h: DOCK.compactH }
     : { w: DOCK.normalW, h: DOCK.normalH };
@@ -263,7 +271,7 @@ async function undock(inward = true) {
 }
 
 async function tryDock() {
-  if (dockExpanded || suppressMoves > 0) return;
+  if (dockExpanded || suppressMoves > 0 || studioOpen) return;
   const mon = await getMonitor();
   const bounds = await getBounds();
   if (!mon || !bounds) return;
@@ -421,7 +429,7 @@ function notifyDragStarted() {
 }
 
 function scheduleDockCheck() {
-  if (suppressMoves > 0 || dockExpanded) return;
+  if (suppressMoves > 0 || dockExpanded || studioOpen) return;
   clearTimeout(settleTimer);
   settleTimer = setTimeout(() => tryDock(), 140);
 }
@@ -486,6 +494,44 @@ function initDock() {
   });
 }
 
+/** Pull a docked orb fully back on screen without forgetting which edge it was on. */
+async function ensureFullyVisible() {
+  const mon = await getMonitor();
+  const bounds = await getBounds();
+  if (!mon || !bounds) return;
+  const margin = Math.round(16 * mon.scale);
+  let x = bounds.x;
+  let y = bounds.y;
+  if (x < mon.x + margin) x = mon.x + margin;
+  if (y < mon.y + margin) y = mon.y + margin;
+  if (x + bounds.w > mon.x + mon.w - margin) x = mon.x + mon.w - bounds.w - margin;
+  if (y + bounds.h > mon.y + mon.h - margin) y = mon.y + mon.h - bounds.h - margin;
+  if (x !== bounds.x || y !== bounds.y) await setWinPos(x, y);
+}
+
+/**
+ * Grow the window for the color studio, then restore compact/normal (and a
+ * tuck) when it closes. Width stays normalW so a docked pet does not slide.
+ */
+async function setStudioOpen(open) {
+  studioOpen = !!open;
+  document.documentElement.classList.toggle("color-studio-open", studioOpen);
+  if (!tauriApi()) return;
+  if (studioOpen && dockEdge !== "none") dockExpanded = true;
+  applyDockClasses();
+  await applyWindowSize();
+  if (studioOpen) {
+    await ensureFullyVisible();
+    return;
+  }
+  if (dockEdge !== "none") {
+    dockExpanded = false;
+    dockHovered = false;
+    applyDockClasses();
+    await snapToEdge(dockEdge);
+  }
+}
+
 /** Call from click handler: restore full size when docked, otherwise pass through. */
 function handleDockClick(onNormalClick) {
   if (dockEdge !== "none" && !dockExpanded) {
@@ -504,6 +550,7 @@ window.OrbitDock = {
   setCompact,
   pinToEdge,
   notifyDragStarted,
+  setStudioOpen,
   isCompact: () => compactMode,
   isDocked: () => dockEdge !== "none" && !dockExpanded,
   dockEdge: () => dockEdge,

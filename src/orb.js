@@ -21,6 +21,9 @@ import {
   VALID_STATES,
 } from "./config.js";
 import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
+import { createColorStudio } from "./color-studio.js";
+import { loadColorOverrides } from "./color-store.js";
+import { PALETTE_ROLES, applyPalette, normalizeHex } from "./palette.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 
 function avatarPixelSize() {
@@ -66,6 +69,8 @@ function tearDownConfettiCanvas() {
 // ------------------------------------------------------------------ skin state
 
 let skinName = DEFAULT_SKIN;
+/** @type {Record<string, Record<string, string>>} */
+let colorOverrides = {};
 let avatar = null;
 let avatarReady = null;
 /** Last SVG size passed to createAvatar — skip remount when compact didn't change it. */
@@ -135,6 +140,12 @@ function mountFallbackPet(reason) {
   reportUiDebug({ fallback: true, reason: String(reason), size: px });
 }
 
+/** Catalogue palette plus this skin's saved overrides. Never mutates the cached file. */
+function paintCharacter(name, character) {
+  const skin = SKINS[name] ?? SKINS[DEFAULT_SKIN];
+  return applyPalette(character, skin?.palette, colorOverrides[name]);
+}
+
 function mountAvatar(character, state) {
   if (avatar) {
     avatar.destroy();
@@ -160,7 +171,7 @@ async function remountForSize() {
   if (avatar && mountedSize === avatarPixelSize()) return;
   try {
     const character = await loadCharacter(skinName);
-    mountAvatar(character, currentState);
+    mountAvatar(paintCharacter(skinName, character), currentState);
   } catch (err) {
     console.error("remountForSize failed", err);
     mountFallbackPet(err?.message || err);
@@ -171,9 +182,10 @@ async function setSkin(name) {
   if (!SKINS[name]) return;
   if (name === skinName && avatar) return;
   skinName = name;
+  colorStudio.syncSkin();
   try {
     const character = await loadCharacter(skinName);
-    mountAvatar(character, currentState);
+    mountAvatar(paintCharacter(skinName, character), currentState);
   } catch (err) {
     console.error("setSkin failed", err);
     mountFallbackPet(err?.message || err);
@@ -367,6 +379,52 @@ function wirePointer(onClick) {
   });
 }
 
+const invoke = tauri?.core?.invoke ? tauri.core.invoke.bind(tauri.core) : null;
+
+const colorStudio = createColorStudio({
+  attachTo: document.body,
+  invoke,
+  getSkin: () => skinName,
+  getOverrides: () => colorOverrides[skinName] ?? {},
+  onPreview: (next) => {
+    const copy = { ...colorOverrides };
+    if (!next || !Object.keys(next).length) delete copy[skinName];
+    else copy[skinName] = next;
+    colorOverrides = copy;
+    void remountPainted();
+  },
+});
+
+let paintToken = 0;
+async function remountPainted() {
+  const token = ++paintToken;
+  const name = skinName;
+  try {
+    const raw = await loadCharacter(name);
+    if (token !== paintToken || name !== skinName) return;
+    mountAvatar(paintCharacter(name, raw), currentState);
+  } catch (err) {
+    console.error("recolor failed", err);
+  }
+}
+
+/** Preview-only: ?primary=#ff00aa (hash optional) paints the pinned skin for a screenshot. */
+function applyPreviewColorParams() {
+  if (tauri || !previewParams) return;
+  const next = { ...(colorOverrides[skinName] ?? {}) };
+  let changed = false;
+  for (const role of PALETTE_ROLES) {
+    const raw = previewParams.get(role);
+    if (!raw) continue;
+    const hex = normalizeHex(raw.startsWith("#") ? raw : `#${raw}`);
+    if (!hex) continue;
+    next[role] = hex;
+    changed = true;
+  }
+  if (!changed) return;
+  colorOverrides = { ...colorOverrides, [skinName]: next };
+}
+
 const previewParams = tauri ? null : new URLSearchParams(location.search);
 if (!tauri) {
   const pinnedSkin = previewParams.get("skin");
@@ -383,11 +441,34 @@ window.addEventListener("orbit-compact", () => {
 
 applyState("idle");
 
+const colorsReady = loadColorOverrides(invoke).then((map) => {
+  colorOverrides = map;
+  applyPreviewColorParams();
+});
+
+function studioTookClick() {
+  if (!colorStudio.isOpen()) return false;
+  colorStudio.close();
+  return true;
+}
+
 avatarReady = (async () => {
   try {
+    await colorsReady;
+    // Apply the saved skin before the first mount so a late get_skin cannot
+    // paint the default look over a recolor that already loaded.
+    if (tauri) {
+      try {
+        const saved = await tauri.core.invoke("get_skin");
+        if (SKINS[saved]) skinName = saved;
+      } catch {
+        /* keep the default skin */
+      }
+    }
     const character = await loadCharacter(skinName);
-    mountAvatar(character, currentState);
+    mountAvatar(paintCharacter(skinName, character), currentState);
     syncHud();
+    if (!tauri && previewParams.get("studio") === "1") colorStudio.open();
   } catch (err) {
     console.error("avatar mount failed", err);
     mountFallbackPet(err?.message || err);
@@ -398,11 +479,13 @@ avatarReady = (async () => {
 if (tauri) {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    if (e.target instanceof Element && e.target.closest("#color-studio")) return;
     const next = SKIN_ORDER[(SKIN_ORDER.indexOf(skinName) + 1) % SKIN_ORDER.length];
     tauri.core.invoke("set_skin", { name: next });
   });
 
   wirePointer(async () => {
+    if (studioTookClick()) return;
     const handled = window.OrbitDock?.handleDockClick(() => false);
     if (handled) {
       poke();
@@ -420,24 +503,25 @@ if (tauri) {
 
   window.OrbitDock?.initDock();
 
+  tauri.event.listen("open-color-studio", () => {
+    colorStudio.toggle();
+  });
   tauri.event.listen("skin-changed", (e) => {
     avatarReady = setSkin(e.payload);
   });
-  tauri.core
-    .invoke("get_skin")
-    .then((name) => {
-      avatarReady = setSkin(name);
-    })
-    .catch(() => {});
 
   poll();
   setInterval(poll, POLL_MS);
 } else {
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    if (e.target instanceof Element && e.target.closest("#color-studio")) return;
     avatarReady = setSkin(SKIN_ORDER[(SKIN_ORDER.indexOf(skinName) + 1) % SKIN_ORDER.length]);
   });
-  wirePointer(poke);
+  wirePointer(() => {
+    if (studioTookClick()) return;
+    poke();
+  });
 
   const pinned = previewParams.get("state");
   const fake = (s, i) =>

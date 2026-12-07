@@ -157,6 +157,88 @@ fn write_skin(name: &str) {
     write_config_key("skin", serde_json::Value::String(name.to_string()));
 }
 
+const COLOR_ROLES: [&str; 3] = ["primary", "secondary", "accent"];
+
+/// Studio overrides are `#rrggbb` only. Anything else is dropped so a bad
+/// write cannot stick in config.json.
+fn normalize_hex(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.len() != 7 || !trimmed.starts_with('#') {
+        return None;
+    }
+    if !trimmed[1..].chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some(trimmed.to_ascii_lowercase())
+}
+
+fn normalize_skin_colors(
+    value: &serde_json::Value,
+) -> Option<serde_json::Map<String, serde_json::Value>> {
+    let obj = value.as_object()?;
+    let mut out = serde_json::Map::new();
+    for role in COLOR_ROLES {
+        let Some(raw) = obj.get(role).and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let Some(hex) = normalize_hex(raw) else {
+            continue;
+        };
+        out.insert(role.to_string(), serde_json::Value::String(hex));
+    }
+    Some(out)
+}
+
+/// `colors` is `{ skinId: { primary?, secondary?, accent? } }`. Unknown skins
+/// are ignored so a removed look does not come back as a stray override.
+fn read_color_overrides() -> serde_json::Map<String, serde_json::Value> {
+    let Some(raw) = read_config().get("colors").cloned() else {
+        return serde_json::Map::new();
+    };
+    let Some(obj) = raw.as_object() else {
+        return serde_json::Map::new();
+    };
+    let mut out = serde_json::Map::new();
+    for (skin, value) in obj {
+        if !SKINS.iter().any(|(id, _)| id == skin) {
+            continue;
+        }
+        if let Some(map) = normalize_skin_colors(value) {
+            if !map.is_empty() {
+                out.insert(skin.clone(), serde_json::Value::Object(map));
+            }
+        }
+    }
+    out
+}
+
+fn write_skin_colors(skin: &str, colors: &serde_json::Value) {
+    if !SKINS.iter().any(|(id, _)| *id == skin) {
+        return;
+    }
+    let mut all = read_color_overrides();
+    match normalize_skin_colors(colors) {
+        Some(map) if !map.is_empty() => {
+            all.insert(skin.to_string(), serde_json::Value::Object(map));
+        }
+        _ => {
+            all.remove(skin);
+        }
+    }
+    write_config_key("colors", serde_json::Value::Object(all));
+}
+
+#[tauri::command]
+fn get_colors() -> serde_json::Value {
+    serde_json::Value::Object(read_color_overrides())
+}
+
+/// Replace one skin's overrides. An empty object deletes that skin's entry.
+#[tauri::command]
+fn set_skin_colors(skin: String, colors: serde_json::Value) {
+    write_skin_colors(&skin, &colors);
+}
+
 fn read_bool(key: &str, default: bool) -> bool {
     read_config()
         .get(key)
@@ -442,6 +524,8 @@ pub fn run() {
             read_status,
             get_skin,
             set_skin,
+            get_colors,
+            set_skin_colors,
             open_project,
             get_compact,
             set_compact,
@@ -473,10 +557,14 @@ pub fn run() {
                     )?,
                 ));
             }
-            let skin_refs: Vec<&dyn tauri::menu::IsMenuItem<Wry>> = skin_items
-                .iter()
-                .map(|(_, item)| item as &dyn tauri::menu::IsMenuItem<Wry>)
-                .collect();
+            let color_studio =
+                MenuItem::with_id(app, "color-studio", "Color studio", true, None::<&str>)?;
+            let skin_sep = PredefinedMenuItem::separator(app)?;
+            let mut skin_refs: Vec<&dyn tauri::menu::IsMenuItem<Wry>> =
+                vec![&color_studio, &skin_sep];
+            for (_, item) in &skin_items {
+                skin_refs.push(item);
+            }
             let skin_menu = Submenu::with_items(app, "Look", true, &skin_refs)?;
 
             let launch_on = app.autolaunch().is_enabled().unwrap_or(false);
@@ -561,6 +649,19 @@ pub fn run() {
                         set_skin(app.clone(), name.to_string());
                         return;
                     }
+                    if id == "color-studio" {
+                        if let Some(w) = app.get_webview_window("orb") {
+                            if !w.is_visible().unwrap_or(true) {
+                                set_orb_visible(app, &show_toggle, true);
+                            } else {
+                                let _ = w.show();
+                                let _ = w.set_always_on_top(true);
+                            }
+                            let _ = w.set_focus();
+                        }
+                        let _ = app.emit("open-color-studio", "open");
+                        return;
+                    }
                     if let Some(edge) = id.strip_prefix("dock:") {
                         set_dock_edge(app.clone(), edge.to_string());
                         return;
@@ -641,4 +742,39 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running Orbit");
+}
+
+#[cfg(test)]
+mod color_tests {
+    use super::{normalize_hex, normalize_skin_colors};
+
+    #[test]
+    fn hex_accepts_rrggbb_only() {
+        assert_eq!(normalize_hex("#AbCDef"), Some("#abcdef".to_string()));
+        assert_eq!(normalize_hex("  #00ff00"), Some("#00ff00".to_string()));
+        assert!(normalize_hex("#fff").is_none());
+        assert!(normalize_hex("abcdef").is_none());
+        assert!(normalize_hex("#gg0000").is_none());
+    }
+
+    #[test]
+    fn skin_colors_drop_unknown_roles_and_bad_values() {
+        let raw = serde_json::json!({
+            "primary": "#FF00AA",
+            "nope": "#112233",
+            "accent": "red",
+            "secondary": null
+        });
+        let map = normalize_skin_colors(&raw).expect("object");
+        assert_eq!(map.get("primary").and_then(|v| v.as_str()), Some("#ff00aa"));
+        assert!(map.get("nope").is_none());
+        assert!(map.get("accent").is_none());
+        assert!(map.get("secondary").is_none());
+    }
+
+    #[test]
+    fn non_object_colors_are_rejected() {
+        assert!(normalize_skin_colors(&serde_json::json!("#ff0000")).is_none());
+        assert!(normalize_skin_colors(&serde_json::json!([])).is_none());
+    }
 }

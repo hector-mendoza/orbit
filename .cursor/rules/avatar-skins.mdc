@@ -9,9 +9,10 @@ Use when adding or editing creature looks under `src/characters/` or `src/skins.
 ## Registration
 
 1. Author `src/characters/<id>.avatar.json` (Avatar Lab schema).
-2. Add the id to `SKIN_ORDER` and `SKINS` in `src/skins.js` (en/es labels, `file`, optional `gallery` size).
-3. `npm run gen:skins` rewrites the tray catalog. `npm run check:skins` fails if `skins_catalog.rs`, the gallery, or the README drift.
-4. Preview all four Orbit states and pointer follow; check default + compact.
+2. Add the id to `SKIN_ORDER` and `SKINS` in `src/skins.js` (en/es labels, `file`, optional `gallery` size, and a `palette`).
+3. `palette.primary`, `palette.secondary`, and `palette.accent` are arrays of `#rrggbb` paints from the character file. `primary` includes `colors.body`. Every body, eye, outline, and node color is listed once. The first hex in a role is the Color studio swatch; the rest shift with it.
+4. `npm run gen:skins` rewrites the tray catalog. `npm run check:skins` fails if `skins_catalog.rs`, the gallery, the README, or a skin palette drifts.
+5. Preview all four Orbit states and pointer follow; check default + compact.
 
 ## Design
 

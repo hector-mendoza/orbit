@@ -58,8 +58,9 @@ A skin is one `.avatar.json` character plus one catalogue entry:
 
 1. `src/characters/<id>.avatar.json` — body, colours, face (see the [character authoring guide](https://avatars.bible-strong.app/character-authoring.md))
 2. an entry in `SKINS` / `SKIN_ORDER` in `src/skins.js`
+3. a `palette` on that entry: `primary`, `secondary`, and `accent`, each an array of `#rrggbb` paints copied from the character. The first hex is the swatch. `primary` includes `colors.body`. Every paint (`colors.body`, `colors.eyes`, `style.outline.color`, and each node `color`) belongs to exactly one role. Nodes with no `color` inherit the body, so they are not listed.
 
-Then `npm run gen:skins`. The tray list is generated, and the gallery iterates `SKIN_ORDER`. `npm run check:skins` fails if either drifts, or if the README is missing the new id and labels.
+Then `npm run gen:skins`. The tray list is generated, and the gallery iterates `SKIN_ORDER`. `npm run check:skins` fails if the catalogue drifts, if the README is missing the new id and labels, or if a paint is missing from the palette.
 
 Everything else — status polling, confetti, glow, click/drag, pointer gaze — you get for free
 from `orb.js`.
