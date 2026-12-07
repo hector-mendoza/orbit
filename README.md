@@ -47,15 +47,17 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **7 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover — see [Looks](#looks).
+- **9 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover, Dino, Drone — see [Looks](#looks).
 - **Color studio** — tray → Look → Color studio recolors the current pet. Primary, secondary, and accent update live; Reset restores that skin's palette. Each skin keeps its own colors.
-- **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
+- **Look studio** — click the pet to pick skin, tint, and accessories; **Open project** is in the menu bar / tray (and the status HUD when it’s visible).
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
 - **Private** — reads local hook files only; no telemetry, no network calls for status.
 
 ## Looks
 
-7 Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol.
+9 Avatar Lab skins — procedural SVG, pointer-follow. Dino and Drone stay locked until their unlock ids are earned. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol, Dino, Dron.
+
+**Look studio** — click the pet (or choose **Look studio** in the menu bar / tray) to open the in-window panel: switch among unlocked skins, pick a tint preset, and equip hat accessories. Triple-click the pet for a silly blink; drag it around and release for a small sparkle flourish. **Open project** stays on the tray / HUD, not on the pet click.
 
 <div align="center">
 
@@ -72,6 +74,8 @@ npm run dev
 | Jelly | `gloop` | Pink gel |
 | Spark | `spark` | Starburst |
 | Clover | `clover` | Lavender clover |
+| Dino | `dino` | Unlock ladder |
+| Drone | `drone` | Unlock ladder |
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
@@ -190,11 +194,12 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Action | Result |
 | --- | --- |
-| **Click** | Open project folder in editor |
-| **Drag** | Move window |
-| **Right-click** | Cycle skins |
+| **Click** | Open **Look studio** (skin / tint / accessories) |
+| **Drag** | Move window (sparkle flourish on a real drag) |
+| **Triple-click** | Silly face blink |
+| **Right-click** | Cycle free skins |
 | **Tray → Look → Color studio** | Recolor the current skin. Reset restores its palette. Click the pet or press Escape to close |
-| **Tray** | Skins, Color studio, compact size, **Pin to edge**, login item, quit |
+| **HUD / tray** | **Open project**; tray also has **Look studio**, Color studio, skins, compact, **Pin to edge**, login, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting

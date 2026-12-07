@@ -5,7 +5,7 @@
  * recolors the role. check:skins rejects a skin that leaves a paint out.
  */
 
-export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "clover"];
+export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "clover", "dino", "drone"];
 
 /** Display names: English by default, Spanish when the OS/UI language is `es`. */
 export const SKINS = {
@@ -77,6 +77,30 @@ export const SKINS = {
       primary: ["#8b72cf"],
       secondary: ["#b69cf2"],
       accent: ["#4f3b86", "#1f1638"],
+    },
+  },
+  dino: {
+    label: { en: "Dino", es: "Dino" },
+    file: "characters/dino.avatar.json",
+    unlockId: "skin:dino",
+    unlockHint: "~2h active or 10 sessions",
+    gallery: { size: 150 },
+    palette: {
+      primary: ["#45a85a", "#3d8f52", "#4caf66", "#5ec478"],
+      secondary: ["#1e5a30", "#2f7340"],
+      accent: ["#1a3020"],
+    },
+  },
+  drone: {
+    label: { en: "Drone", es: "Dron" },
+    file: "characters/drone.avatar.json",
+    unlockId: "skin:drone",
+    unlockHint: "5h active or 25 sessions",
+    gallery: { size: 150 },
+    palette: {
+      primary: ["#7088a0", "#5a6a82", "#8a9ab0", "#6a7a90"],
+      secondary: ["#3a4a5c", "#1a2430"],
+      accent: ["#b8e8ff", "#7ec8f2"],
     },
   },
 };
