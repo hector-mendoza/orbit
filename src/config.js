@@ -27,9 +27,9 @@ export const AVATAR_SETTLE_AFTER_MS = {
 
 // Glow stays muted: soft tint + low strength so the SVG character stays the focus.
 export const STATES = {
-  working: { glow: "#a7b4c8", strength: 0.22 },
-  waiting: { glow: "#c9b89a", strength: 0.24 },
-  done: { glow: "#a8b8ae", strength: 0.22 },
+  working: { glow: "#9ec7ff", strength: 0.34 },
+  waiting: { glow: "#c9b89a", strength: 0.2 },
+  done: { glow: "#a8b8ae", strength: 0.2 },
   idle: { glow: "#9a98a0", strength: 0.1 },
 };
 

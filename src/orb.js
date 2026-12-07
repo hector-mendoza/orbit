@@ -20,7 +20,7 @@ import {
   STATES,
   VALID_STATES,
 } from "./config.js";
-import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
+import { celebrate, drawConfetti, stepConfetti, trail } from "./confetti.js";
 import { createColorStudio } from "./color-studio.js";
 import { loadColorOverrides } from "./color-store.js";
 import { PALETTE_ROLES, applyPalette, normalizeHex } from "./palette.js";
@@ -200,6 +200,24 @@ const particles = [];
 let currentState = "idle";
 let lastFrame = performance.now();
 let hudFlashUntil = 0;
+const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+let lastPointer = { x: cssW / 2, y: cssH / 2 };
+let pointerVelocity = { x: 0, y: 0 };
+let lastPointerTs = performance.now();
+let motionEnergy = 0;
+let motionTilt = { x: 0, y: 0 };
+
+function spawnMotionSpark() {
+  if (prefersReducedMotion || currentState === "idle") return;
+  trail(particles, pointerVelocity.x, pointerVelocity.y);
+}
+
+function syncMotionDecor() {
+  root.style.setProperty("--motion-energy", motionEnergy.toFixed(3));
+  root.style.setProperty("--tilt-x", `${motionTilt.x.toFixed(2)}deg`);
+  root.style.setProperty("--tilt-y", `${motionTilt.y.toFixed(2)}deg`);
+  root.style.setProperty("--chip-pop", String(currentState === "working" ? 1 : 0.86 + motionEnergy * 0.24));
+}
 
 function poke() {
   avatar?.poke("bounce");
@@ -227,8 +245,24 @@ function render(now) {
 
   if (hudFlashUntil && now >= hudFlashUntil) {
     hudFlashUntil = 0;
+    hud.dataset.flash = "0";
     syncHud();
   }
+
+  motionEnergy = Math.min(1, Math.max(0, motionEnergy * Math.pow(0.985, dt / 16)));
+  pointerVelocity.x *= Math.pow(0.9, dt / 16);
+  pointerVelocity.y *= Math.pow(0.9, dt / 16);
+
+  if (!prefersReducedMotion) {
+    motionTilt.x = motionTilt.x * Math.pow(0.86, dt / 16) + pointerVelocity.y * 0.85;
+    motionTilt.y = motionTilt.y * Math.pow(0.86, dt / 16) + pointerVelocity.x * -1.05;
+    motionTilt.x = Math.min(5.5, Math.max(-5.5, motionTilt.x));
+    motionTilt.y = Math.min(7.5, Math.max(-7.5, motionTilt.y));
+  } else {
+    motionTilt.x = 0;
+    motionTilt.y = 0;
+  }
+  syncMotionDecor();
 
   stepConfetti(particles, dt);
   if (particles.length) {
@@ -258,22 +292,27 @@ function syncHud(flashText) {
   if (flashText) {
     hud.hidden = false;
     hudState.textContent = flashText;
+    hud.dataset.flash = "1";
     return;
   }
   if (currentState === "working") {
     hud.hidden = false;
     hudState.textContent = "working";
+    hud.dataset.flash = "0";
     return;
   }
   hud.hidden = true;
   hudState.textContent = "";
+  hud.dataset.flash = "0";
 }
 
 function applyState(state) {
   const prev = currentState;
   const next = VALID_STATES.has(state) ? state : "idle";
   const changed = next !== currentState;
+  root.classList.remove(`state-${currentState}`);
   currentState = next;
+  root.classList.add(`state-${currentState}`);
   const cfg = STATES[currentState] ?? STATES.idle;
   root.style.setProperty("--glow-color", cfg.glow);
   if (changed) {
@@ -436,6 +475,22 @@ if (!tauri) {
 
 window.addEventListener("orbit-compact", () => {
   avatarReady = remountForSize();
+});
+
+window.addEventListener("mousemove", (e) => {
+  const now = performance.now();
+  const dt = Math.max(8, now - lastPointerTs);
+  lastPointerTs = now;
+  const dx = e.clientX - lastPointer.x;
+  const dy = e.clientY - lastPointer.y;
+  lastPointer = { x: e.clientX, y: e.clientY };
+  pointerVelocity.x = Math.min(4, Math.max(-4, (dx / dt) * 0.25 + pointerVelocity.x * 0.3));
+  pointerVelocity.y = Math.min(4, Math.max(-4, (dy / dt) * 0.25 + pointerVelocity.y * 0.3));
+  const speed = Math.hypot(dx, dy) / dt;
+  if (speed > 0.035) {
+    motionEnergy = Math.min(1, Math.max(0, motionEnergy + speed * 0.16));
+    if (Math.random() < 0.5) spawnMotionSpark();
+  }
 });
 
 applyState("idle");
