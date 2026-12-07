@@ -164,6 +164,134 @@ html.compact #state {
   font-size: 8px;
 }
 
+/* Color studio sits under the pet. The window grows while it is open so the
+   swatches do not cover the creature. */
+html.color-studio-open,
+html.color-studio-open body {
+  height: 100%;
+}
+
+html.color-studio-open body {
+  display: flex;
+  flex-direction: column;
+}
+
+html.color-studio-open #stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.color-studio {
+  flex: none;
+  margin: 0 8px 8px;
+  padding: 8px 8px 7px;
+  border-radius: 12px;
+  background: rgba(22, 20, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+
+.color-studio[hidden] {
+  display: none !important;
+}
+
+.color-studio__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.color-studio__title {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8e2d8;
+}
+
+.color-studio__skin {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: rgba(232, 226, 216, 0.72);
+}
+
+.color-studio__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.color-studio__row {
+  display: grid;
+  grid-template-columns: 78px 28px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-studio__row label {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(243, 238, 230, 0.72);
+}
+
+.color-studio__swatch {
+  width: 28px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-studio__swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-studio__swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+
+.color-studio__hex {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: #f7f3ec;
+}
+
+.color-studio__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.color-studio__btn {
+  font: inherit;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7f3ec;
+  cursor: pointer;
+}
+
+.color-studio__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.color-studio__btn--done {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #glow,
   #stage,

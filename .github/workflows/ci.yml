@@ -24,6 +24,9 @@ jobs:
       - name: Skin catalogue matches skins.js
         run: npm run check:skins
 
+      - name: Palette recolor
+        run: npm run test:palette
+
       - name: Release versions agree
         run: npm run check:versions
 

@@ -1,4 +1,9 @@
-/* Skin catalogue — each look is a Bible Strong Avatar Lab character file. */
+/* Skin catalogue — each look is a Bible Strong Avatar Lab character file.
+ *
+ * palette groups that file's paints into primary / secondary / accent.
+ * The first hex is the swatch anchor; the rest follow it when the owner
+ * recolors the role. check:skins rejects a skin that leaves a paint out.
+ */
 
 export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "clover"];
 
@@ -8,36 +13,71 @@ export const SKINS = {
     label: { en: "Moony", es: "Luni" },
     file: "characters/planet.avatar.json",
     gallery: { size: 200, hero: true },
+    palette: {
+      primary: ["#3f5f8f"],
+      secondary: ["#2a4064"],
+      accent: ["#f6f3ec"],
+    },
   },
   cat: {
     label: { en: "Loaf", es: "Michi" },
     file: "characters/cat.avatar.json",
     gallery: { size: 150 },
+    palette: {
+      primary: ["#e08a5c", "#ebb088"],
+      secondary: ["#c9724a"],
+      accent: ["#f5d0c0", "#8a4e32", "#3a2418"],
+    },
   },
   ghost: {
     label: { en: "Boo", es: "Nube" },
     file: "characters/ghost.avatar.json",
     gallery: { size: 150 },
+    palette: {
+      primary: ["#f4f0fa", "#efeaf6"],
+      secondary: ["#d9cfe8"],
+      accent: ["#9a90b0", "#3a3550"],
+    },
   },
   bloub: {
     label: { en: "Ink", es: "Tinta" },
     file: "characters/bloub.avatar.json",
     gallery: { size: 140 },
+    palette: {
+      primary: ["#3a4558"],
+      secondary: ["#4a566a"],
+      accent: ["#b0bccd", "#f8f5ef"],
+    },
   },
   gloop: {
     label: { en: "Jelly", es: "Gomi" },
     file: "characters/gloop.avatar.json",
     gallery: { size: 140 },
+    palette: {
+      primary: ["#f48aab", "#f7a8c0"],
+      secondary: ["#e8789a"],
+      accent: ["#c45a7a", "#4a2434"],
+    },
   },
   spark: {
     label: { en: "Spark", es: "Chispa" },
     file: "characters/spark.avatar.json",
     gallery: { size: 150 },
+    palette: {
+      primary: ["#f5c15d"],
+      secondary: ["#ffe6a8", "#ffd27a", "#fff3d0"],
+      accent: ["#a86e28", "#4a3214"],
+    },
   },
   clover: {
     label: { en: "Clover", es: "Trebol" },
     file: "characters/clover.avatar.json",
     gallery: { size: 150, wide: true },
+    palette: {
+      primary: ["#8b72cf"],
+      secondary: ["#b69cf2"],
+      accent: ["#4f3b86", "#1f1638"],
+    },
   },
 };
 

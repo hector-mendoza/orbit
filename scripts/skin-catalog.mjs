@@ -42,11 +42,17 @@ async function importLooseModule(file) {
 let SKIN_ORDER;
 let SKINS;
 let DEFAULT_SKIN;
+let paletteProblems;
 try {
   ({ SKIN_ORDER, SKINS } = await importLooseModule(join(root, "src/skins.js")));
   ({ DEFAULT_SKIN } = await importLooseModule(join(root, "src/config.js")));
+  // The checker lives next to this script. Character JSON and the catalogue
+  // come from `root`, so a fixture tree can fail the palette rule on purpose.
+  ({ paletteProblems } = await importLooseModule(
+    join(dirname(fileURLToPath(import.meta.url)), "../src/palette.js"),
+  ));
 } catch (err) {
-  console.error(`Could not import src/skins.js and src/config.js from ${root}`);
+  console.error(`Could not import src/skins.js, src/config.js, and src/palette.js (checker) from ${root}`);
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 }
@@ -93,6 +99,15 @@ for (const id of order) {
     errors.push(
       `SKINS.${id}.file points at src/${skin.file}, which is missing. Add the character file or fix the path in src/skins.js.`,
     );
+  } else {
+    try {
+      const character = JSON.parse(readFileSync(abs, "utf8"));
+      for (const problem of paletteProblems(id, skin.palette, character)) errors.push(problem);
+    } catch (err) {
+      errors.push(
+        `SKINS.${id} character file src/${skin.file} is not valid JSON (${err instanceof Error ? err.message : err}).`,
+      );
+    }
   }
   const stem = basename(skin.file, ".avatar.json");
   if (stem !== id) {
