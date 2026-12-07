@@ -4,22 +4,6 @@ import { TINT_PRESET_IDS } from "./cosmetics.js";
 import { saveAccessory, saveTint } from "./cosmetics-config.js";
 import { SKIN_ORDER, SKINS, skinLabel } from "./skins.js";
 
-/** Locked skins shown in UI before Task 4 registers render assets. */
-export const LOCKED_SKIN_SLOTS = Object.freeze([
-  {
-    id: "dino",
-    label: "Dino",
-    unlockId: "skin:dino",
-    hint: "~2h active or 10 sessions",
-  },
-  {
-    id: "drone",
-    label: "Drone",
-    unlockId: "skin:drone",
-    hint: "5h active or 25 sessions",
-  },
-]);
-
 export const ACCESSORY_SLOTS = Object.freeze([
   { id: null, label: "None", unlockId: null, hint: null },
   {
@@ -146,35 +130,23 @@ export function createLookStudio(opts) {
     const unlocked = unlockedSet();
 
     for (const id of SKIN_ORDER) {
+      const skin = SKINS[id];
+      const unlockId = skin?.unlockId;
+      const locked = Boolean(unlockId) && !unlocked.has(unlockId);
+      const hint = skin?.unlockHint || "";
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "look-studio__skin";
+      btn.className = "look-studio__skin" + (locked ? " look-studio__skin--locked" : "");
       btn.setAttribute("data-skin-id", id);
       btn.setAttribute("aria-pressed", "false");
-      btn.textContent = skinLabel(id);
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        void pickSkin(id);
-      });
-      skinGrid.appendChild(btn);
-    }
-
-    for (const slot of LOCKED_SKIN_SLOTS) {
-      const renderable = Boolean(SKINS[slot.id]);
-      const locked = !renderable || !unlocked.has(slot.unlockId);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "look-studio__skin look-studio__skin--locked";
-      btn.setAttribute("data-skin-id", slot.id);
-      btn.setAttribute("aria-pressed", "false");
+      const label = skinLabel(id);
       btn.disabled = locked;
-      btn.title = locked ? slot.hint : "";
-      const label = skinLabel(slot.id);
-      btn.textContent = locked ? `${label} · ${slot.hint}` : label;
+      btn.title = locked ? hint : "";
+      btn.textContent = locked && hint ? `${label} · ${hint}` : label;
       if (!locked) {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          void pickSkin(slot.id);
+          void pickSkin(id);
         });
       }
       skinGrid.appendChild(btn);
