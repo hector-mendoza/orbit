@@ -1,4 +1,4 @@
-/** DOM/SVG cosmetics: tint presets + accessory overlay on the avatar host. */
+/** Cosmetics: tint overlays + Blender-rendered hat sprites on the avatar host. */
 
 export const TINT_PRESET_IDS = Object.freeze([
   "rose",
@@ -21,18 +21,14 @@ const TINT_OVERLAY_FILL = Object.freeze({
 const TINT_LAYER_CLASS = "orbit-cosmetic-tint";
 const ACCESSORY_LAYER_CLASS = "orbit-cosmetic-accessory";
 
-/** @type {Readonly<Record<string, string>>} */
-const ACCESSORY_SVG = Object.freeze({
-  hat_starter: `<svg viewBox="0 0 64 40" width="100%" height="100%" aria-hidden="true">
-    <path d="M8 36 L32 4 L56 36 Z" fill="#f4c542" stroke="#c9922a" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="32" cy="4" r="5" fill="#ff7eb9" stroke="#e2558f" stroke-width="1.5"/>
-    <ellipse cx="32" cy="36" rx="28" ry="6" fill="#f4c542" stroke="#c9922a" stroke-width="2"/>
-  </svg>`,
-  hat_2: `<svg viewBox="0 0 64 36" width="100%" height="100%" aria-hidden="true">
-    <rect x="10" y="14" width="44" height="18" rx="4" fill="#5b7cfa" stroke="#3249a8" stroke-width="2"/>
-    <path d="M14 14 Q32 -2 50 14" fill="#5b7cfa" stroke="#3249a8" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="48" cy="22" r="3" fill="#ffd166"/>
-  </svg>`,
+/**
+ * Blender-exported transparent PNG sprites (see `npm run cosmetics:blender`).
+ * The window loads these PNGs only.
+ * @type {Readonly<Record<string, string>>}
+ */
+const ACCESSORY_SPRITE = Object.freeze({
+  hat_starter: new URL("./cosmetics/hats/hat_starter.png", import.meta.url).href,
+  hat_2: new URL("./cosmetics/hats/hat_2.png", import.meta.url).href,
 });
 
 /**
@@ -41,7 +37,7 @@ const ACCESSORY_SVG = Object.freeze({
  */
 export function isKnownAccessory(accessoryId) {
   if (accessoryId === null || accessoryId === undefined) return true;
-  return typeof accessoryId === "string" && accessoryId in ACCESSORY_SVG;
+  return typeof accessoryId === "string" && accessoryId in ACCESSORY_SPRITE;
 }
 
 /**
@@ -78,13 +74,23 @@ export function applyCosmetics(host, cosmetics = {}) {
 
   if (!accessory) return;
 
-  const markup = ACCESSORY_SVG[accessory];
-  if (!markup) return;
+  const src = ACCESSORY_SPRITE[accessory];
+  if (!src) {
+    console.warn("orbit: missing accessory sprite", accessory);
+    return;
+  }
 
   const layer = document.createElement("div");
   layer.className = ACCESSORY_LAYER_CLASS;
   layer.setAttribute("aria-hidden", "true");
   layer.setAttribute("data-accessory", accessory);
-  layer.innerHTML = markup;
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.draggable = false;
+  img.width = 256;
+  img.height = 256;
+  layer.appendChild(img);
   host.appendChild(layer);
 }
