@@ -20,7 +20,7 @@ import {
   STATES,
   VALID_STATES,
 } from "./config.js";
-import { celebrate, drawConfetti, stepConfetti } from "./confetti.js";
+import { celebrate, drawConfetti, stepConfetti, trail } from "./confetti.js";
 import { createColorStudio } from "./color-studio.js";
 import { loadColorOverrides } from "./color-store.js";
 import { PALETTE_ROLES, applyPalette, normalizeHex } from "./palette.js";
@@ -206,34 +206,10 @@ let pointerVelocity = { x: 0, y: 0 };
 let lastPointerTs = performance.now();
 let motionEnergy = 0;
 let motionTilt = { x: 0, y: 0 };
-let sparkColor = "#9ec7ff";
 
-function clamp(n, min, max) {
-  return Math.min(max, Math.max(min, n));
-}
-
-/** Soft motion trail sparks reuse the confetti particle list/canvas. */
 function spawnMotionSpark() {
-  if (prefersReducedMotion) return;
-  if (currentState === "idle") return;
-  let trailCount = 0;
-  for (const p of particles) if (p.trail) trailCount += 1;
-  if (trailCount >= 18) return;
-  const travel = Math.hypot(pointerVelocity.x, pointerVelocity.y);
-  if (travel < 0.06) return;
-  particles.push({
-    x: GRID_W / 2 + (Math.random() - 0.5) * 14,
-    y: GRID_H * 0.4 + (Math.random() - 0.5) * 10,
-    vx: -pointerVelocity.x * 0.02 + (Math.random() - 0.5) * 0.012,
-    vy: -pointerVelocity.y * 0.016 + 0.004 + (Math.random() - 0.5) * 0.008,
-    gravity: 0.00004,
-    life: 0.55 + Math.random() * 0.35,
-    decay: 0.0018 + Math.random() * 0.0012,
-    color: sparkColor,
-    phase: Math.random() * Math.PI * 2,
-    spin: 0.003 + Math.random() * 0.005,
-    trail: true,
-  });
+  if (prefersReducedMotion || currentState === "idle") return;
+  trail(particles, pointerVelocity.x, pointerVelocity.y);
 }
 
 function syncMotionDecor() {
@@ -273,15 +249,15 @@ function render(now) {
     syncHud();
   }
 
-  motionEnergy = clamp(motionEnergy * Math.pow(0.985, dt / 16), 0, 1);
+  motionEnergy = Math.min(1, Math.max(0, motionEnergy * Math.pow(0.985, dt / 16)));
   pointerVelocity.x *= Math.pow(0.9, dt / 16);
   pointerVelocity.y *= Math.pow(0.9, dt / 16);
 
   if (!prefersReducedMotion) {
     motionTilt.x = motionTilt.x * Math.pow(0.86, dt / 16) + pointerVelocity.y * 0.85;
     motionTilt.y = motionTilt.y * Math.pow(0.86, dt / 16) + pointerVelocity.x * -1.05;
-    motionTilt.x = clamp(motionTilt.x, -5.5, 5.5);
-    motionTilt.y = clamp(motionTilt.y, -7.5, 7.5);
+    motionTilt.x = Math.min(5.5, Math.max(-5.5, motionTilt.x));
+    motionTilt.y = Math.min(7.5, Math.max(-7.5, motionTilt.y));
   } else {
     motionTilt.x = 0;
     motionTilt.y = 0;
@@ -338,7 +314,6 @@ function applyState(state) {
   currentState = next;
   root.classList.add(`state-${currentState}`);
   const cfg = STATES[currentState] ?? STATES.idle;
-  sparkColor = cfg.glow;
   root.style.setProperty("--glow-color", cfg.glow);
   if (changed) {
     avatar?.setState(pickAvatarState(currentState));
@@ -509,11 +484,11 @@ window.addEventListener("mousemove", (e) => {
   const dx = e.clientX - lastPointer.x;
   const dy = e.clientY - lastPointer.y;
   lastPointer = { x: e.clientX, y: e.clientY };
-  pointerVelocity.x = clamp((dx / dt) * 0.25 + pointerVelocity.x * 0.3, -4, 4);
-  pointerVelocity.y = clamp((dy / dt) * 0.25 + pointerVelocity.y * 0.3, -4, 4);
+  pointerVelocity.x = Math.min(4, Math.max(-4, (dx / dt) * 0.25 + pointerVelocity.x * 0.3));
+  pointerVelocity.y = Math.min(4, Math.max(-4, (dy / dt) * 0.25 + pointerVelocity.y * 0.3));
   const speed = Math.hypot(dx, dy) / dt;
   if (speed > 0.035) {
-    motionEnergy = clamp(motionEnergy + speed * 0.16, 0, 1);
+    motionEnergy = Math.min(1, Math.max(0, motionEnergy + speed * 0.16));
     if (Math.random() < 0.5) spawnMotionSpark();
   }
 });
