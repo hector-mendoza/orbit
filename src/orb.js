@@ -276,7 +276,6 @@ function applyState(state) {
   currentState = next;
   const cfg = STATES[currentState] ?? STATES.idle;
   root.style.setProperty("--glow-color", cfg.glow);
-  root.style.setProperty("--glow-strength", String(cfg.strength));
   if (changed) {
     avatar?.setState(pickAvatarState(currentState));
     avatar?.setSettleAfterMs(settleAfterMsFor(currentState));

@@ -1,10 +1,8 @@
 :root {
   --glow-color: transparent;
-  --glow-strength: 0;
   --dock-scale: 1;
   --creature-w: 220px;
   --creature-h: 200px;
-  --glow-size: 190px;
 }
 
 * {
@@ -27,7 +25,6 @@ body {
 html.compact {
   --creature-w: 132px;
   --creature-h: 120px;
-  --glow-size: 112px;
 }
 
 #stage {
@@ -64,22 +61,6 @@ html.compact {
   place-items: center;
   flex: none;
   transition: transform 220ms ease;
-}
-
-#glow {
-  position: absolute;
-  width: var(--glow-size);
-  height: var(--glow-size);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--glow-color) 28%, transparent) 0%,
-    color-mix(in srgb, var(--glow-color) 10%, transparent) 46%,
-    transparent 72%
-  );
-  opacity: var(--glow-strength);
-  transition: opacity 400ms ease, background 400ms ease, width 220ms ease, height 220ms ease;
-  pointer-events: none;
 }
 
 #avatar-host {
@@ -293,7 +274,6 @@ html.color-studio-open #stage {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #glow,
   #stage,
   #creature,
   #avatar-host,

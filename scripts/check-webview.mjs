@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Locks the macOS blank-pet fix (41b90e7). A persistent <canvas>, an SVG CSS
-// filter, a confetti layer above the avatar, a missing 'unsafe-eval' in the
-// webview CSP, or an opaque window clear color all paint the pet black or
-// leave it empty. Pass a repo root to check another tree.
+// Locks the macOS blank-pet fix (41b90e7) and the desktop halo removal.
+// A persistent <canvas>, an SVG CSS filter, a confetti layer above the avatar,
+// a missing 'unsafe-eval' in the webview CSP, or an opaque window clear color
+// all paint the pet black or leave it empty. A #glow radial-gradient (or a
+// backdrop-filter) composites as a blurred box behind the pet on the
+// transparent window. Pass a repo root to check another tree.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +31,21 @@ const css = stripComments(read("src/styles.css"));
 if (/filter\s*:/.test(css)) {
   errors.push(
     "src/styles.css sets a CSS filter. Remove it. WKWebView paints filtered layers black in this transparent window (41b90e7).",
+  );
+}
+if (/backdrop-filter\s*:/.test(css)) {
+  errors.push(
+    "src/styles.css sets backdrop-filter. That blurs the desktop into a box behind the pet. Remove it.",
+  );
+}
+if (/radial-gradient\s*\(/.test(css) || /#glow\b/.test(css)) {
+  errors.push(
+    "src/styles.css paints a glow disc (#glow / radial-gradient). On the transparent window that disc composites as a blurred halo behind the pet. Keep state color on the HUD chip via --glow-color.",
+  );
+}
+if (/id=["']glow["']/.test(html)) {
+  errors.push(
+    'src/index.html has <div id="glow">. That layer is the halo behind the pet. Remove it.',
   );
 }
 
