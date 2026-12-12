@@ -5,7 +5,18 @@
  * recolors the role. check:skins rejects a skin that leaves a paint out.
  */
 
-export const SKIN_ORDER = ["planet", "cat", "ghost", "bloub", "gloop", "spark", "clover"];
+export const SKIN_ORDER = [
+  "planet",
+  "cat",
+  "ghost",
+  "bloub",
+  "gloop",
+  "spark",
+  "clover",
+  "cubee",
+  "cloudee",
+];
+
 
 /** Display names: English by default, Spanish when the OS/UI language is `es`. */
 export const SKINS = {
@@ -77,6 +88,26 @@ export const SKINS = {
       primary: ["#8b72cf"],
       secondary: ["#b69cf2"],
       accent: ["#4f3b86", "#1f1638"],
+    },
+  },
+  cubee: {
+    label: { en: "Cubee", es: "Cubito" },
+    file: "characters/cubee.avatar.json",
+    gallery: { size: 150 },
+    palette: {
+      primary: ["#e65c5c"],
+      secondary: ["#8a3434"],
+      accent: ["#111316"],
+    },
+  },
+  cloudee: {
+    label: { en: "Cloudee", es: "Nubi" },
+    file: "characters/cloudee.avatar.json",
+    gallery: { size: 160, wide: true },
+    palette: {
+      primary: ["#c9cbcf"],
+      secondary: ["#7a7e86"],
+      accent: ["#111316"],
     },
   },
 };
