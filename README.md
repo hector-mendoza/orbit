@@ -47,7 +47,8 @@ npm run dev
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
 - **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
-- **7 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover — see [Looks](#looks).
+- **9 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover, Cubee, Cloudee — see [Looks](#looks).
+
 - **Color studio** — tray → Look → Color studio recolors the current pet. Primary, secondary, and accent update live; Reset restores that skin's palette. Each skin keeps its own colors.
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
 - **Menu bar / tray only** — no dock icon, no window chrome; optional Open at Login.
@@ -55,7 +56,7 @@ npm run dev
 
 ## Looks
 
-7 Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol.
+9 Avatar Lab skins — procedural SVG, pointer-follow. Spanish OS labels: Luni, Michi, Nube, Tinta, Gomi, Chispa, Trebol, Cubito, Nubi.
 
 <div align="center">
 
@@ -72,6 +73,9 @@ npm run dev
 | Jelly | `gloop` | Pink gel |
 | Spark | `spark` | Starburst |
 | Clover | `clover` | Lavender clover |
+| Cubee | `cubee` | Red rounded cube |
+| Cloudee | `cloudee` | Soft grey cloud |
+
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
@@ -167,7 +171,7 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 
 | Key | Default | Purpose |
 | --- | ------- | ------- |
-| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`/`clover`) |
+| `skin` | `planet` | Active creature skin (`planet`/`cat`/`ghost`/`bloub`/`gloop`/`spark`/`clover`/`cubee`/`cloudee`) |
 | `compact` | `false` | Smaller window **and** Avatar Lab pet (~100px vs 168px) |
 | `dock_edge` | `none` | Pin/tuck to a screen edge (`left`/`right`/`top`/`bottom`, or corners via drag) |
 | `editor` | *(auto)* | App name/binary for click-to-open |
