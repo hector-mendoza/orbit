@@ -75,10 +75,15 @@ except FileNotFoundError:
 hooks = settings.setdefault("hooks", {})
 
 # state per Claude Code hook event
+# Notification = soft attention; Permission* = blocked; *Failure = failed.
 EVENTS = {
     "UserPromptSubmit": "working",
     "Notification": "waiting",
+    "PermissionRequest": "blocked",
+    "PermissionDenied": "blocked",
+    "PostToolUseFailure": "failed",
     "Stop": "done",
+    "StopFailure": "failed",
 }
 
 for event, state in EVENTS.items():
