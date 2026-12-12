@@ -4,6 +4,27 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-12
+
+### Added
+
+- **Blocked** and **failed** status states (hooks, merge, Avatar Lab mapping, chip glow) (#50).
+- **Cubee** and **Cloudee** Avatar Lab skins (#51).
+- Claude/Cursor **source glyph flash** when the merge winner switches (#52).
+- Per-skin **color studio** for remapping paints (#47).
+- CI guards: skin catalogue/tray generation (#42), version alignment (#43), window geometry (#44),
+  webview constraints (#45), and removed features (#46).
+
+### Changed
+
+- Visual polish for movement, Working mode, and the text chip (#40).
+- Removed the glow disc behind the pet (#48).
+
+### Notes
+
+- Release workflow still builds a draft via `tauri-action`, then a final job publishes once
+  macOS / Windows / Linux assets are uploaded (avoids an empty public release like v0.3.3).
+
 ## [0.3.3] - 2026-12-04
 
 ### Added
