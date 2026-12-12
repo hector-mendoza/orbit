@@ -8,6 +8,8 @@ pub const SKINS: &[(&str, &str)] = &[
     ("gloop", "Jelly"),
     ("spark", "Spark"),
     ("clover", "Clover"),
+    ("cubee", "Cubee"),
+    ("cloudee", "Cloudee"),
 ];
 
 pub const DEFAULT_SKIN: &str = "planet";
