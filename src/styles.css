@@ -190,6 +190,13 @@ html.state-working #hud:not([data-flash="1"]) #state::before {
   box-shadow: 0 0 8px rgba(250, 252, 255, 0.6);
 }
 
+/* One-glyph Claude/Cursor flash — keep it quieter than the working label. */
+#hud[data-source-flash="1"] #state {
+  letter-spacing: 0.02em;
+  font-size: 11px;
+  text-transform: none;
+}
+
 @keyframes chip-dot-pulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow-color) 48%, transparent);

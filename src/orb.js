@@ -286,6 +286,43 @@ const root = document.documentElement;
 
 let newestTs = 0;
 let lastEventKey = "";
+/** Last winning agent source (`claude-code` / `cursor`) seen by ingest — drives the glyph flash. */
+let lastSourceId = "";
+
+const SOURCE_FLASH_MS = 1500;
+const AGENT_SOURCES = new Set(["claude-code", "cursor"]);
+
+/** Normalize hook / merge ids so `claude` and `claude-code` compare equal. */
+function normalizeSourceId(raw) {
+  if (raw == null) return "";
+  const s = String(raw).trim().toLowerCase();
+  if (s === "claude" || s === "claude-code") return "claude-code";
+  if (s === "cursor") return "cursor";
+  return s;
+}
+
+function sourceGlyph(id) {
+  if (id === "claude-code") return "C";
+  if (id === "cursor") return "⌘";
+  return "";
+}
+
+/**
+ * When the freshest merge flips between Claude and Cursor, flash a one-glyph label
+ * on the text chip (~1.5s). First paint and unknown sources stay quiet.
+ */
+function maybeFlashSource(nextRaw) {
+  const next = normalizeSourceId(nextRaw);
+  if (!AGENT_SOURCES.has(next)) {
+    if (next) lastSourceId = next;
+    return;
+  }
+  const prev = lastSourceId;
+  lastSourceId = next;
+  if (!prev || prev === next || !AGENT_SOURCES.has(prev)) return;
+  const glyph = sourceGlyph(next);
+  if (glyph) flashHud(glyph, SOURCE_FLASH_MS);
+}
 
 /** HUD only labels an active working session — no project name, no token count. */
 function syncHud(flashText) {
@@ -293,8 +330,10 @@ function syncHud(flashText) {
     hud.hidden = false;
     hudState.textContent = flashText;
     hud.dataset.flash = "1";
+    hud.dataset.sourceFlash = flashText === "C" || flashText === "⌘" ? "1" : "0";
     return;
   }
+  hud.dataset.sourceFlash = "0";
   if (currentState === "working") {
     hud.hidden = false;
     hudState.textContent = "working";
@@ -331,6 +370,8 @@ function flashHud(text, ms = 1600) {
 function ingest(payload) {
   const raw = payload && payload.status;
   const state = raw && raw.state;
+  // Rust exposes the winning merge source at the top level; fall back to the record.
+  const sourceHint = (payload && payload.source) || (raw && raw.source);
 
   if (!raw || !VALID_STATES.has(state)) {
     applyState("idle");
@@ -363,6 +404,7 @@ function ingest(payload) {
   lastEventKey = key;
 
   applyState(state);
+  maybeFlashSource(sourceHint);
 }
 
 // ------------------------------------------------------------------- wiring up
@@ -578,10 +620,14 @@ if (tauri) {
   });
 
   const pinned = previewParams.get("state");
-  const fake = (s, i) =>
+  const pinnedFlashSource = normalizeSourceId(previewParams.get("flashSource"));
+  const sources = ["claude-code", "cursor"];
+  const fake = (s, i, source = sources[i % sources.length]) =>
     ingest({
+      source,
       status: {
         state: s,
+        source,
         project: "orbit",
         timestamp: new Date().toISOString(),
         session_id: `demo-${i}`,
@@ -590,12 +636,25 @@ if (tauri) {
 
   avatarReady.then(() => {
     if (pinned && VALID_STATES.has(pinned)) {
-      fake(pinned, 0);
-      if (pinned === "done") setInterval(() => fake(pinned, Math.random()), 2600);
+      // ?flashSource=cursor|claude-code — hold a source glyph for screenshots / QA.
+      if (AGENT_SOURCES.has(pinnedFlashSource)) {
+        lastSourceId =
+          pinnedFlashSource === "cursor" ? "claude-code" : "cursor";
+        fake(pinned, 0, pinnedFlashSource);
+        const glyph = sourceGlyph(pinnedFlashSource);
+        // Keep the glyph up long enough that Playwright screenshot latency still catches it.
+        if (glyph) flashHud(glyph, 60_000);
+        return;
+      }
+      let i = 0;
+      const tick = () => fake(pinned, i++);
+      tick();
+      // Alternate Claude ↔ Cursor so the source glyph flash is visible while pinned.
+      setInterval(tick, pinned === "done" ? 2600 : 3200);
     } else {
       const order = ["working", "waiting", "done", "idle"];
       let i = 0;
-      const tick = () => fake(order[i++ % order.length], i);
+      const tick = () => fake(order[i % order.length], i++);
       tick();
       setInterval(tick, 3500);
     }
