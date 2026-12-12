@@ -10,8 +10,8 @@ from pathlib import Path
 MARKER = "# orbit-cursor-hook"
 WRITER = "~/.claude-orb/update-status.sh"
 
-# Map Cursor hook events to Orbit states. Permission-style hooks become "waiting"
-# so the pet glows amber while you may need to approve a command or tool.
+# Map Cursor hook events to Orbit states.
+# Permission / approval gates → blocked; tool failures → failed.
 EVENTS = {
     "beforeSubmitPrompt": "working",
     "preToolUse": "working",
@@ -22,9 +22,10 @@ EVENTS = {
     "afterShellExecution": "working",
     "afterMCPExecution": "working",
     "subagentStart": "working",
-    "beforeShellExecution": "waiting",
-    "beforeMCPExecution": "waiting",
-    "beforeReadFile": "waiting",
+    "beforeShellExecution": "blocked",
+    "beforeMCPExecution": "blocked",
+    "beforeReadFile": "blocked",
+    "postToolUseFailure": "failed",
     "stop": "done",
     "sessionEnd": "done",
 }

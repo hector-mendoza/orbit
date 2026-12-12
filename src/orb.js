@@ -11,6 +11,7 @@ import {
   AVATAR_SIZE_COMPACT,
   AVATAR_STATE,
   AVATAR_SETTLE_AFTER_MS,
+  CHIP_STATES,
   DEFAULT_SKIN,
   GRID_H,
   GRID_W,
@@ -216,7 +217,11 @@ function syncMotionDecor() {
   root.style.setProperty("--motion-energy", motionEnergy.toFixed(3));
   root.style.setProperty("--tilt-x", `${motionTilt.x.toFixed(2)}deg`);
   root.style.setProperty("--tilt-y", `${motionTilt.y.toFixed(2)}deg`);
-  root.style.setProperty("--chip-pop", String(currentState === "working" ? 1 : 0.86 + motionEnergy * 0.24));
+  const chipActive = CHIP_STATES.has(currentState);
+  root.style.setProperty(
+    "--chip-pop",
+    String(chipActive ? 1 : 0.86 + motionEnergy * 0.24),
+  );
 }
 
 function poke() {
@@ -225,11 +230,18 @@ function poke() {
 
 function transitionGesture(prevState, nextState) {
   if (!avatar || prevState === nextState) return;
-  if ((prevState === "idle" || prevState === "waiting") && nextState === "working") {
+  if (
+    (prevState === "idle" || prevState === "waiting" || prevState === "blocked") &&
+    nextState === "working"
+  ) {
     avatar.poke("nod");
     return;
   }
-  if (prevState === "working" && nextState === "waiting") {
+  if (prevState === "working" && (nextState === "waiting" || nextState === "blocked")) {
+    avatar.poke("bounce");
+    return;
+  }
+  if (nextState === "failed") {
     avatar.poke("bounce");
     return;
   }
@@ -287,7 +299,7 @@ const root = document.documentElement;
 let newestTs = 0;
 let lastEventKey = "";
 
-/** HUD only labels an active working session — no project name, no token count. */
+/** HUD chip for working / waiting / blocked / failed — no project name, no tokens. */
 function syncHud(flashText) {
   if (flashText) {
     hud.hidden = false;
@@ -295,9 +307,9 @@ function syncHud(flashText) {
     hud.dataset.flash = "1";
     return;
   }
-  if (currentState === "working") {
+  if (CHIP_STATES.has(currentState)) {
     hud.hidden = false;
-    hudState.textContent = "working";
+    hudState.textContent = currentState;
     hud.dataset.flash = "0";
     return;
   }
@@ -593,7 +605,7 @@ if (tauri) {
       fake(pinned, 0);
       if (pinned === "done") setInterval(() => fake(pinned, Math.random()), 2600);
     } else {
-      const order = ["working", "waiting", "done", "idle"];
+      const order = ["working", "waiting", "blocked", "failed", "done", "idle"];
       let i = 0;
       const tick = () => fake(order[i++ % order.length], i);
       tick();
