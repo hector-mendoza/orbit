@@ -27,8 +27,8 @@ npm run dev / build      # Tauri
 | Hooks | `scripts/update-status.sh`, `orbit_status_writer.py`, `install.sh` | Write `~/.claude-orb/sources/<source>.json` |
 
 Status merge picks the freshest `timestamp` across sources + legacy `status.json`.
-States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_STATE` in
-`src/config.js`.
+States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to Avatar Lab via
+`AVATAR_STATE` in `src/config.js`. Chip glow for `working` / `waiting` / `blocked` / `failed`.
 
 ## Conventions
 
@@ -40,7 +40,7 @@ States: `working` | `waiting` | `done` | `idle`. Map to Avatar Lab via `AVATAR_S
 
 ## PR expectations
 
-- Say what you ran (`preview` / `dev` / tests) and check all four states for UI changes.
+- Say what you ran (`preview` / `dev` / tests) and check all status states for UI changes.
 - Skin PRs: validate with `@bible-strong/avatar-core`, attach a screenshot, confirm
   default + compact sizes and pointer follow.
 - Match surrounding style; comment *why*, not what.

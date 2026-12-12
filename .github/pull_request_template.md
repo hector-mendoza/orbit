@@ -27,7 +27,7 @@ Screenshots or a short recording help for anything visual.
 - [ ] `npm run dev` — the change works in the real window
 - [ ] `npm run preview` — checked in the browser (states / skins)
 - [ ] `cargo clippy` and `cargo fmt --check` pass
-- [ ] Checked all four states: `working`, `waiting`, `done`, `idle`
+- [ ] Checked status states: `working`, `waiting`, `blocked`, `failed`, `done`, `idle`
 
 <!-- Screenshots / recording: -->
 

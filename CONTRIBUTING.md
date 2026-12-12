@@ -49,7 +49,7 @@ done
 CI runs parse/compile checks. Verifying that it *looks and behaves* right is manual — say what
 you checked in the PR, and attach a screenshot or recording for anything visual.
 
-Please check all four Orbit states (`working`, `waiting`, `done`, `idle`). They map onto
+Please check Orbit states (`working`, `waiting`, `blocked`, `failed`, `done`, `idle`). They map onto
 Avatar Lab catalogue states in `src/config.js` (`AVATAR_STATE`).
 
 ## Adding a skin

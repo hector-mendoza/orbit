@@ -6,7 +6,7 @@ globs: src/**/*.{js,html,css}
 # Frontend pet
 
 - Entry points: `index.html` + `orb.js` (lifecycle, HUD, input); `dock.js` (edge snap, compact).
-- States live in `config.js` (`VALID_STATES`, `AVATAR_STATE`, glow). Keep HUD working-only.
+- States live in `config.js` (`VALID_STATES`, `CHIP_STATES`, `AVATAR_STATE`, glow). HUD chip for working / waiting / blocked / failed only.
 - Skins are Avatar Lab characters loaded via vendored `src/vendor/avatar-web.js` — do not import the npm package from the webview.
 - Pointer gaze: every skin uses `followPointer`; preserve it when editing `orb.js` / skins.
 - Test default and compact sizes.

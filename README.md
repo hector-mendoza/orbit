@@ -46,7 +46,7 @@ npm run dev
 ## Features
 
 - **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
-- **Four states** — `working`, `waiting`, `done`, `idle` (auto-idle after 5 minutes with no update).
+- **Six states** — `working`, `waiting`, `blocked`, `failed`, `done`, `idle` (auto-idle after 5 minutes with no update).
 - **7 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover — see [Looks](#looks).
 - **Color studio** — tray → Look → Color studio recolors the current pet. Primary, secondary, and accent update live; Reset restores that skin's palette. Each skin keeps its own colors.
 - **Click to open project** — opens `cwd` in Cursor, VS Code, or your configured editor.
@@ -75,9 +75,11 @@ npm run dev
 
 | State | Typical trigger | Pet behaviour |
 | ----- | --------------- | ------------- |
-| `working` | Prompt submitted, tools running | Working motion, soft blue glow, “working” label |
-| `waiting` | Permission / approval hooks | Soft amber glow, waiting pose |
-| `done` | Agent turn finished | Happy pose, confetti, soft green glow |
+| `working` | Prompt submitted, tools running | Working motion, soft blue chip glow, “working” label |
+| `waiting` | Soft attention (Claude `Notification`) | Soft amber chip, waiting pose |
+| `blocked` | Permission / approval gate | Warm orange chip, blocked pose |
+| `failed` | Tool or API failure | Rose chip, failed pose |
+| `done` | Agent turn finished cleanly | Happy pose, confetti, soft green glow |
 | `idle` | No update for 5+ minutes | Sleepy face, quiet grey glow |
 
 ## Install
@@ -139,14 +141,21 @@ The app reads `~/.claude-orb/sources/*.json`, picks the **newest `timestamp`**, 
 
 ### Claude Code
 
-Hooks on `UserPromptSubmit`, `Notification`, and `Stop` map to `working`, `waiting`, and `done`. The hook payload (stdin JSON) supplies `session_id`, `cwd`, and optional `transcript_path`.
+Hooks map Claude lifecycle events to Orbit states. The hook payload (stdin JSON) supplies `session_id`, `cwd`, and optional `transcript_path`.
+
+- **Working** — `UserPromptSubmit`
+- **Waiting** — `Notification` (soft attention)
+- **Blocked** — `PermissionRequest`, `PermissionDenied`
+- **Failed** — `PostToolUseFailure`, `StopFailure`
+- **Done** — `Stop`
 
 ### Cursor agent support
 
 [Cursor hooks](https://cursor.com/docs/hooks) (`~/.cursor/hooks.json`) are registered by `install.sh`:
 
 - **Working** — `beforeSubmitPrompt`, `preToolUse`, `postToolUse`, `afterFileEdit`, tool completion hooks, etc.
-- **Waiting** — `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` (approval-style steps).
+- **Blocked** — `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` (approval-style steps).
+- **Failed** — `postToolUseFailure`
 - **Done** — `stop`, `sessionEnd`.
 
 **Limits:**

@@ -12,7 +12,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-VALID_STATES = frozenset({"working", "waiting", "done", "idle"})
+VALID_STATES = frozenset(
+    {"working", "waiting", "blocked", "failed", "done", "idle"}
+)
 
 
 def write_atomic(path: Path, data: dict) -> None:
@@ -98,7 +100,9 @@ def write_status(state: str, source: str, payload_raw: str, orb_dir: Path) -> No
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("state", help="working | waiting | done | idle")
+    parser.add_argument(
+        "state", help="working | waiting | blocked | failed | done | idle"
+    )
     parser.add_argument(
         "source",
         nargs="?",

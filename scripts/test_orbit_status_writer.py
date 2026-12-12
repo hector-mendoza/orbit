@@ -60,6 +60,34 @@ class OrbitStatusWriterTests(unittest.TestCase):
         self.assertEqual(rec["session_id"], "s1")
         self.assertEqual(rec["project"], "demo")
 
+    def test_blocked_and_failed_are_valid(self) -> None:
+        payload = {"session_id": "s2", "cwd": "/tmp/demo"}
+        blocked = osw.build_record("blocked", "claude-code", payload)
+        failed = osw.build_record("failed", "cursor", payload)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertEqual(failed["state"], "failed")
+        self.assertIn("blocked", osw.VALID_STATES)
+        self.assertIn("failed", osw.VALID_STATES)
+
+    def test_writes_blocked_and_failed_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            orb = Path(tmp)
+            osw.write_status("blocked", "claude-code", "{}", orb)
+            osw.write_status(
+                "failed",
+                "cursor",
+                '{"conversation_id":"c1","workspace_roots":["/w/orbit"]}',
+                orb,
+            )
+            blocked = json.loads((orb / "sources" / "claude-code.json").read_text())
+            failed = json.loads((orb / "sources" / "cursor.json").read_text())
+            self.assertEqual(blocked["state"], "blocked")
+            self.assertEqual(failed["state"], "failed")
+            self.assertEqual(failed["session_id"], "c1")
+            # Freshest write wins on legacy status.json
+            legacy = json.loads((orb / "status.json").read_text())
+            self.assertEqual(legacy["state"], "failed")
+
 
 if __name__ == "__main__":
     unittest.main()

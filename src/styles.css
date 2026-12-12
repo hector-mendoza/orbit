@@ -176,6 +176,28 @@ html.state-working #hud:not([data-flash="1"]) #state::before {
   animation: chip-dot-pulse 1200ms ease-out infinite;
 }
 
+/* Waiting: soft amber pulse. Blocked / failed: tighter, more insistent chip glow. */
+html.state-waiting #hud:not([data-flash="1"]) #state::before {
+  animation: chip-dot-pulse 1600ms ease-out infinite;
+}
+
+html.state-blocked #hud:not([data-flash="1"]),
+html.state-failed #hud:not([data-flash="1"]) {
+  border-color: color-mix(in srgb, var(--glow-color) 52%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    0 6px 18px rgba(4, 5, 10, 0.35),
+    0 0 14px color-mix(in srgb, var(--glow-color) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html.state-blocked #hud:not([data-flash="1"]) #state::before {
+  animation: chip-dot-pulse 900ms ease-out infinite;
+}
+
+html.state-failed #hud:not([data-flash="1"]) #state::before {
+  animation: chip-dot-pulse 700ms ease-out infinite;
+}
+
 #hud[data-flash="1"] {
   border-color: color-mix(in srgb, var(--glow-color) 60%, rgba(255, 255, 255, 0.24));
 }
