@@ -142,3 +142,38 @@ jobs:
             ```bash
             curl -fsSL https://raw.githubusercontent.com/hector-mendoza/orbit/main/scripts/install.sh | bash
             ```
+
+  # tauri-action only uploads to a *draft* when releaseDraft is true. Publishing before
+  # builds finish (or creating a separate published release for the same tag) leaves the
+  # public release with zero assets — that is what happened to v0.3.3. Wait for every
+  # platform, then undraft so friends get installers on the published release.
+  publish:
+    name: Publish release
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish draft with assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Prefer the draft release for this tag (assets live there).
+          draft_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases" \
+            --jq ".[] | select(.tag_name==\"${TAG}\" and .draft==true) | .id" | head -n1)"
+          if [ -z "${draft_id}" ]; then
+            echo "No draft release found for ${TAG}" >&2
+            gh api "repos/${GITHUB_REPOSITORY}/releases" \
+              --jq '.[] | {id,tag_name,draft,assets:(.assets|length)}' >&2
+            exit 1
+          fi
+          asset_count="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" \
+            --jq '.assets | length')"
+          if [ "${asset_count}" -lt 1 ]; then
+            echo "Draft ${draft_id} for ${TAG} has no assets yet" >&2
+            exit 1
+          fi
+          echo "Publishing draft ${draft_id} for ${TAG} with ${asset_count} assets"
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" \
+            -F draft=false \
+            --jq '{id,tag_name,draft,html_url,assets:(.assets|length)}'
