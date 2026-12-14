@@ -18,6 +18,7 @@
     "icons": "node scripts/gen-icons.mjs && iconutil -c icns src-tauri/icons/orbit.iconset -o src-tauri/icons/icon.icns && rm -rf src-tauri/icons/orbit.iconset",
     "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
     "check:js": "for f in src/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "check:source": "node scripts/check-source.mjs",
     "check:versions": "node scripts/check-versions.mjs",
     "check:tauri-pin": "node scripts/check-tauri-pin.mjs",
     "check:geometry": "node scripts/check-window-geometry.mjs",

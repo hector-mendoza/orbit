@@ -305,15 +305,6 @@ let lastSourceId = "";
 const SOURCE_FLASH_MS = 1500;
 const AGENT_SOURCES = new Set(["claude-code", "cursor"]);
 
-/** Normalize hook / merge ids so `claude` and `claude-code` compare equal. */
-function normalizeSourceId(raw) {
-  if (raw == null) return "";
-  const s = String(raw).trim().toLowerCase();
-  if (s === "claude" || s === "claude-code") return "claude-code";
-  if (s === "cursor") return "cursor";
-  return s;
-}
-
 function sourceGlyph(id) {
   if (id === "claude-code") return "C";
   if (id === "cursor") return "⌘";
@@ -325,7 +316,8 @@ function sourceGlyph(id) {
  * on the text chip (~1.5s). First paint and unknown sources stay quiet.
  */
 function maybeFlashSource(nextRaw) {
-  const next = normalizeSourceId(nextRaw);
+  // Ids arrive canonical from the merge (`normalize_source_id` in Rust).
+  const next = nextRaw == null ? "" : String(nextRaw).trim();
   if (!AGENT_SOURCES.has(next)) {
     if (next) lastSourceId = next;
     return;
@@ -383,8 +375,6 @@ function flashHud(text, ms = 1600) {
 function ingest(payload) {
   const raw = payload && payload.status;
   const state = raw && raw.state;
-  // Rust exposes the winning merge source at the top level; fall back to the record.
-  const sourceHint = (payload && payload.source) || (raw && raw.source);
 
   if (!raw || !VALID_STATES.has(state)) {
     applyState("idle");
@@ -417,7 +407,7 @@ function ingest(payload) {
   lastEventKey = key;
 
   applyState(state);
-  maybeFlashSource(sourceHint);
+  maybeFlashSource(raw.source);
 }
 
 // ------------------------------------------------------------------- wiring up
@@ -633,11 +623,11 @@ if (tauri) {
   });
 
   const pinned = previewParams.get("state");
-  const pinnedFlashSource = normalizeSourceId(previewParams.get("flashSource"));
+  // Preview query only. Real ids are canonicalized in Rust before they reach ingest.
+  const pinnedFlashSource = (previewParams.get("flashSource") || "").trim().toLowerCase();
   const sources = ["claude-code", "cursor"];
   const fake = (s, i, source = sources[i % sources.length]) =>
     ingest({
-      source,
       status: {
         state: s,
         source,

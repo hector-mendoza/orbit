@@ -41,7 +41,9 @@ fn sync_dock_edge_menu(app: &tauri::AppHandle, edge: &str) {
     }
 }
 
-/// Raw contents of ~/.claude-orb/status.json plus a little metadata the UI needs.
+/// Freshest status record plus a little metadata the UI needs.
+/// The winning source id lives only on `status.source`. Merge stamps a missing id from
+/// the file stem and canonicalizes it (`claude` and `claude-code` are one source).
 #[derive(Serialize)]
 pub struct StatusPayload {
     /// Parsed JSON object from the status file, or null if missing/unreadable/invalid.
@@ -51,11 +53,6 @@ pub struct StatusPayload {
     age_secs: Option<u64>,
     /// Absolute path we looked at, surfaced for debugging in the devtools console.
     path: String,
-    /// Winning merge source id (`claude-code`, `cursor`, …) when known.
-    /// Duplicated at the top level so the UI can flash a glyph without digging through
-    /// the record (and so a missing `source` field inside legacy JSON is still recoverable
-    /// after merge stamps the file stem).
-    source: Option<String>,
 }
 
 /// HOME on unix, USERPROFILE on Windows — the status file lives in the same place the
@@ -87,34 +84,49 @@ fn timestamp_sort_key(raw: &serde_json::Value) -> String {
         .unwrap_or_default()
 }
 
-/// Prefer the record's own `source`, else the `sources/<id>.json` file stem.
+/// Hook ids and `sources/<id>.json` stems the glyph flash compares.
+/// `claude` and `claude-code` are the same writer.
+fn normalize_source_id(raw: &str) -> String {
+    let folded = raw.trim().to_ascii_lowercase();
+    match folded.as_str() {
+        "claude" | "claude-code" => "claude-code".to_string(),
+        _ => folded,
+    }
+}
+
+/// Prefer the record's own `source`, else the `sources/<id>.json` file stem,
+/// and store the canonical id on the record. This is the only alias table.
 fn ensure_status_source(value: &mut serde_json::Value, file_source: Option<&str>) {
-    let has_source = value
+    let from_record = value
         .get("source")
         .and_then(|s| s.as_str())
-        .map(|s| !s.trim().is_empty())
-        .unwrap_or(false);
-    if has_source {
-        return;
-    }
-    let Some(id) = file_source.map(str::trim).filter(|s| !s.is_empty()) else {
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let raw = from_record.or_else(|| {
+        file_source
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+    });
+    let Some(raw) = raw else {
         return;
     };
     if let Some(obj) = value.as_object_mut() {
         obj.insert(
             "source".to_string(),
-            serde_json::Value::String(id.to_string()),
+            serde_json::Value::String(normalize_source_id(&raw)),
         );
     }
 }
 
+#[cfg(test)]
 fn status_source_id(value: &serde_json::Value) -> Option<String> {
     value
         .get("source")
         .and_then(|s| s.as_str())
-        .map(str::trim)
+        .map(normalize_source_id)
         .filter(|s| !s.is_empty())
-        .map(str::to_owned)
 }
 
 /// Merge per-source status files and legacy status.json, returning the freshest record.
@@ -414,13 +426,11 @@ fn read_status() -> StatusPayload {
         .map(|d| d.as_secs());
 
     let status = read_merged_status();
-    let source = status.as_ref().and_then(status_source_id);
 
     StatusPayload {
         status,
         age_secs,
         path: path_str,
-        source,
     }
 }
 
@@ -816,6 +826,32 @@ mod status_source_tests {
             "timestamp": "2026-01-01T00:00:00Z"
         });
         ensure_status_source(&mut value, Some("claude-code"));
+        assert_eq!(status_source_id(&value).as_deref(), Some("claude-code"));
+    }
+
+    #[test]
+    fn folds_claude_alias_even_when_the_record_already_has_one() {
+        let mut value = serde_json::json!({
+            "state": "working",
+            "source": " Claude ",
+            "timestamp": "2026-01-01T00:00:00Z"
+        });
+        // The record wins over the file stem, then the alias is folded.
+        ensure_status_source(&mut value, Some("cursor"));
+        assert_eq!(
+            value.get("source").and_then(|s| s.as_str()),
+            Some("claude-code")
+        );
+        assert_eq!(status_source_id(&value).as_deref(), Some("claude-code"));
+    }
+
+    #[test]
+    fn folds_claude_file_stem_when_the_record_has_no_source() {
+        let mut value = serde_json::json!({
+            "state": "waiting",
+            "timestamp": "2026-01-01T00:00:00Z"
+        });
+        ensure_status_source(&mut value, Some("claude"));
         assert_eq!(status_source_id(&value).as_deref(), Some("claude-code"));
     }
 }

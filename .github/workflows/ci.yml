@@ -36,6 +36,9 @@ jobs:
       - name: Window size sources agree
         run: npm run check:geometry
 
+      - name: Source id has one normalizer
+        run: npm run check:source
+
       - name: Transparent-window constraints
         run: npm run check:webview
 
