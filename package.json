@@ -22,7 +22,8 @@
     "check:tauri-pin": "node scripts/check-tauri-pin.mjs",
     "check:geometry": "node scripts/check-window-geometry.mjs",
     "check:webview": "node scripts/check-webview.mjs",
-    "check:removed": "node scripts/check-removed-features.mjs"
+    "check:removed": "node scripts/check-removed-features.mjs",
+    "check:states": "node scripts/check-states.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

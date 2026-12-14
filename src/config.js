@@ -7,16 +7,22 @@ export const SCALE = 2; // logical pixel -> CSS px (confetti canvas)
 export const POLL_MS = 700;
 export const IDLE_AFTER_MS = 5 * 60 * 1000;
 
-export const VALID_STATES = new Set([
+/**
+ * Canonical status order. The preview cycle walks this. Python's VALID_STATES
+ * must name the same states (`npm run check:states`).
+ */
+export const STATE_ORDER = [
   "working",
   "waiting",
   "blocked",
   "failed",
   "done",
   "idle",
-]);
+];
 
-/** Statuses that keep the HUD chip visible (glow via chip only). */
+export const VALID_STATES = new Set(STATE_ORDER);
+
+/** Statuses that keep the HUD chip visible (glow via chip only). Subset of STATE_ORDER. */
 export const CHIP_STATES = new Set(["working", "waiting", "blocked", "failed"]);
 
 /** Orbit status → candidate Avatar Lab states (first is the default for each status). */

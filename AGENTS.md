@@ -55,3 +55,4 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | Normal window size matches between `DOCK.normalW`/`normalH` in `src/dock.js` and the orb window in `src-tauri/tauri.conf.json`. Copied sizes in agent docs fail the check. | `npm run check:geometry` |
 | No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
 | No token accumulation (`usage.json`, `tokens_total`, `accumulate_tokens`) and no hide-project toggle (`hide_project`, `hide-project`, `hideProject`). | `npm run check:removed` |
+| Status names agree: `STATE_ORDER` in `src/config.js`, `VALID_STATES` in `scripts/orbit_status_writer.py`, and the maps in `config.js`. `CHIP_STATES` stays a subset. `src/orb.js` must not re-list them. | `npm run check:states` |
