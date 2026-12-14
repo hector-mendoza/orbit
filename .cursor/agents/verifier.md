@@ -16,3 +16,4 @@ You verify Orbit work — do not expand scope.
 3. Run `npm run check:removed` and `npm run check:states`.
 4. For UI/skin PRs, confirm status states were considered and `npm run check:skins` passes.
 5. Report pass/fail with exact commands run and any remaining gaps. No speculative refactors.
+6. If the status payload or the source glyph changed, run `npm run check:source`.
