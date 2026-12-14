@@ -18,6 +18,7 @@ import {
   IDLE_AFTER_MS,
   POLL_MS,
   SCALE,
+  STATE_ORDER,
   STATES,
   VALID_STATES,
 } from "./config.js";
@@ -664,9 +665,8 @@ if (tauri) {
       // Alternate Claude ↔ Cursor so the source glyph flash is visible while pinned.
       setInterval(tick, pinned === "done" ? 2600 : 3200);
     } else {
-      const order = ["working", "waiting", "blocked", "failed", "done", "idle"];
       let i = 0;
-      const tick = () => fake(order[i % order.length], i++);
+      const tick = () => fake(STATE_ORDER[i % STATE_ORDER.length], i++);
       tick();
       setInterval(tick, 3500);
     }

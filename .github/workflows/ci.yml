@@ -42,6 +42,9 @@ jobs:
       - name: Removed features stay removed
         run: npm run check:removed
 
+      - name: Status state lists agree
+        run: npm run check:states
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do

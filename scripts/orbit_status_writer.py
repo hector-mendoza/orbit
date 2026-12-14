@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# Same names as STATE_ORDER in src/config.js. check:states fails if one side drops a state.
 VALID_STATES = frozenset(
     {"working", "waiting", "blocked", "failed", "done", "idle"}
 )
