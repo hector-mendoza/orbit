@@ -30,6 +30,9 @@ jobs:
       - name: Release versions agree
         run: npm run check:versions
 
+      - name: Tauri requirements stay on the locked minor
+        run: npm run check:tauri-pin
+
       - name: Window size sources agree
         run: npm run check:geometry
 

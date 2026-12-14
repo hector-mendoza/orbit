@@ -51,6 +51,7 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | --- | --- |
 | One skin catalogue (`src/skins.js`). Tray labels are generated; the gallery and README follow `SKIN_ORDER`. Each skin's `palette` lists every paint under primary, secondary, or accent. | `npm run check:skins` (`npm run gen:skins` rewrites `src-tauri/src/skins_catalog.rs`) |
 | Release version matches across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. | `npm run check:versions` |
+| `tauri`, `tauri-build`, and `tauri-plugin-autostart` are tilde-pinned to the locked minor. A bare `"2"` lets Dependabot describe a patch while the lock jumps minors. | `npm run check:tauri-pin` |
 | Normal window size matches between `DOCK.normalW`/`normalH` in `src/dock.js` and the orb window in `src-tauri/tauri.conf.json`. Copied sizes in agent docs fail the check. | `npm run check:geometry` |
 | No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
 | No token accumulation (`usage.json`, `tokens_total`, `accumulate_tokens`) and no hide-project toggle (`hide_project`, `hide-project`, `hideProject`). | `npm run check:removed` |

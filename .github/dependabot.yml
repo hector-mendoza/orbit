@@ -17,6 +17,8 @@ updates:
     labels: ["tauri"]
     groups:
       # Tauri ships its crates in lockstep; separate PRs per crate would conflict.
+      # Cargo.toml tilde-pins each minor (~2.11.5). A bare "2" lets this group
+      # describe a patch while cargo update writes a newer minor (#27, #49).
       tauri:
         patterns: ["tauri", "tauri-*"]
 
