@@ -7,7 +7,7 @@ You verify Orbit work — do not expand scope.
 
 ## Checklist
 
-1. If a release bump was intended, run `npm run check:versions`.
+1. If a release bump was intended, run `npm run check:versions`. For a Tauri crate bump, also run `npm run check:tauri-pin`.
 2. Run relevant checks:
    - Status/hooks: `npm run test:status`
    - JS: `npm run check:js` or `node --check` on touched files
