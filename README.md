@@ -232,10 +232,11 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | Action | Result |
 | --- | --- |
 | **Click** | Open project folder in editor |
+| **Alt-click** | Poke (bounce) without opening the project |
 | **Drag** | Move window |
 | **Right-click** | Cycle skins |
 | **Tray → Look → Color studio** | Recolor the current skin. Reset restores its palette. Click the pet or press Escape to close |
-| **Tray** | Skins, Color studio, compact size, **Pin to edge**, login item, quit |
+| **Tray** | Open project, Reveal in Finder/Explorer, Copy path, Poke; skins, Color studio, compact size, **Pin to edge**, login item, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting

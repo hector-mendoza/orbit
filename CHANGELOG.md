@@ -8,6 +8,8 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 - Opt-in **Codex CLI** status source (`sources/codex.json`) via `install.sh --with-codex` /
   `install-codex-hooks.py`, with writer tests and README docs.
+- Tray click actions: **Open project**, **Reveal in Finder/Explorer**, **Copy path**, and **Poke**.
+  Primary click still opens the project; **Alt-click** pokes without opening.
 
 ## [0.3.4] - 2026-12-12
 

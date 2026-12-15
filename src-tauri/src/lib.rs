@@ -329,6 +329,71 @@ fn status_cwd() -> Option<String> {
         .filter(|c| !c.is_empty())
 }
 
+/// Validated project directory from the freshest status record.
+fn project_cwd_path() -> Result<(String, PathBuf), String> {
+    let cwd = status_cwd().ok_or_else(|| "no project recorded yet".to_string())?;
+    let path = PathBuf::from(&cwd);
+    if !path.is_dir() {
+        return Err(format!("not a directory: {cwd}"));
+    }
+    Ok((cwd, path))
+}
+
+/// Copy plain text via the OS clipboard helper (no shell interpolation of `text`).
+fn copy_text_to_clipboard(text: &str) -> Result<(), String> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    #[cfg(target_os = "macos")]
+    let mut child = Command::new("pbcopy")
+        .stdin(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("pbcopy: {e}"))?;
+
+    #[cfg(target_os = "windows")]
+    let mut child = Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Set-Clipboard -Value ([Console]::In.ReadToEnd())",
+        ])
+        .stdin(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Set-Clipboard: {e}"))?;
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut child = {
+        let try_bin = |bin: &str, args: &[&str]| {
+            Command::new(bin)
+                .args(args)
+                .stdin(Stdio::piped())
+                .spawn()
+                .ok()
+        };
+        try_bin("wl-copy", &[])
+            .or_else(|| try_bin("xclip", &["-selection", "clipboard"]))
+            .or_else(|| try_bin("xsel", &["--clipboard", "--input"]))
+            .ok_or_else(|| "no clipboard helper (wl-copy, xclip, or xsel)".to_string())?
+    };
+
+    {
+        let stdin = child
+            .stdin
+            .as_mut()
+            .ok_or_else(|| "clipboard stdin unavailable".to_string())?;
+        stdin
+            .write_all(text.as_bytes())
+            .map_err(|e| format!("clipboard write: {e}"))?;
+    }
+    let status = child.wait().map_err(|e| format!("clipboard wait: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err("clipboard helper failed".to_string())
+    }
+}
+
 /// Opens the most recent session's project directory in an editor.
 ///
 /// Preference order: an `editor` set in config.json, then Cursor, then VS Code, then
@@ -341,11 +406,7 @@ fn status_cwd() -> Option<String> {
 #[allow(clippy::needless_return)]
 #[tauri::command]
 fn open_project() -> Result<String, String> {
-    let cwd = status_cwd().ok_or("no project recorded yet")?;
-    let path = PathBuf::from(&cwd);
-    if !path.is_dir() {
-        return Err(format!("not a directory: {cwd}"));
-    }
+    let (_cwd, path) = project_cwd_path()?;
 
     let preferred = read_config()
         .get("editor")
@@ -412,6 +473,49 @@ fn open_project() -> Result<String, String> {
             .map_err(|e| e.to_string())?;
         return Ok("xdg-open".to_string());
     }
+}
+
+/// Reveal the project folder in Finder / Explorer / the desktop file manager.
+/// Unlike `open_project`, this never launches an editor.
+#[allow(clippy::needless_return)]
+#[tauri::command]
+fn reveal_project() -> Result<String, String> {
+    let (_cwd, path) = project_cwd_path()?;
+
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok("Finder".to_string());
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok("Explorer".to_string());
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok("file manager".to_string());
+    }
+}
+
+/// Copy the freshest session cwd to the system clipboard.
+#[tauri::command]
+fn copy_project_path() -> Result<String, String> {
+    let (cwd, _path) = project_cwd_path()?;
+    copy_text_to_clipboard(&cwd)?;
+    Ok(cwd)
 }
 
 #[tauri::command]
@@ -576,6 +680,8 @@ pub fn run() {
             get_colors,
             set_skin_colors,
             open_project,
+            reveal_project,
+            copy_project_path,
             get_compact,
             set_compact,
             get_dock_edge,
@@ -661,16 +767,37 @@ pub fn run() {
                 .collect();
             let pin_menu = Submenu::with_items(app, "Pin to edge", true, &edge_refs)?;
 
+            // Click-action extras (keep this block contiguous — other tray work lands nearby).
+            let open_project_item =
+                MenuItem::with_id(app, "open-project", "Open project", true, None::<&str>)?;
+            #[cfg(target_os = "macos")]
+            let reveal_label = "Reveal in Finder";
+            #[cfg(target_os = "windows")]
+            let reveal_label = "Reveal in Explorer";
+            #[cfg(all(unix, not(target_os = "macos")))]
+            let reveal_label = "Reveal in file manager";
+            let reveal_project_item =
+                MenuItem::with_id(app, "reveal-project", reveal_label, true, None::<&str>)?;
+            let copy_path_item =
+                MenuItem::with_id(app, "copy-path", "Copy path", true, None::<&str>)?;
+            let poke_item = MenuItem::with_id(app, "poke", "Poke", true, None::<&str>)?;
+
             let show = MenuItem::with_id(app, "toggle-visible", "Hide orb", true, None::<&str>)?;
             let coffee = MenuItem::with_id(app, "coffee", "Buy me a coffee", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit Orbit", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
+            let sep_actions = PredefinedMenuItem::separator(app)?;
             let sep_support = PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(
                 app,
                 &[
                     &skin_menu,
                     &sep,
+                    &open_project_item,
+                    &reveal_project_item,
+                    &copy_path_item,
+                    &poke_item,
+                    &sep_actions,
                     &compact_item,
                     &pin_menu,
                     &login_item,
@@ -716,6 +843,33 @@ pub fn run() {
                         return;
                     }
                     match id {
+                        "open-project" => match open_project() {
+                            Ok(opened) => {
+                                let _ = app.emit("flash-hud", format!("opening {opened}"));
+                            }
+                            Err(_) => {
+                                let _ = app.emit("flash-hud", "no project");
+                            }
+                        },
+                        "reveal-project" => match reveal_project() {
+                            Ok(where_) => {
+                                let _ = app.emit("flash-hud", format!("reveal {where_}"));
+                            }
+                            Err(_) => {
+                                let _ = app.emit("flash-hud", "no project");
+                            }
+                        },
+                        "copy-path" => match copy_project_path() {
+                            Ok(_) => {
+                                let _ = app.emit("flash-hud", "copied path");
+                            }
+                            Err(_) => {
+                                let _ = app.emit("flash-hud", "no project");
+                            }
+                        },
+                        "poke" => {
+                            let _ = app.emit("poke-avatar", ());
+                        }
                         "login" => {
                             // Derive intent from the real login-item state rather than the
                             // checkbox: a native check item toggles itself on click, so
