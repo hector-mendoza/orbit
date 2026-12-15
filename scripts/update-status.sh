@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Orbit status writer — called from Claude Code or Cursor hooks.
+# Orbit status writer — called from Claude Code, Cursor, or Codex CLI hooks.
 #
 #   bash ~/.claude-orb/update-status.sh <state> [source]
 #
 # Hook payloads arrive on STDIN as JSON. Source defaults to claude-code; use "cursor"
-# for Cursor agent hooks. Writes ~/.claude-orb/sources/<source>.json and updates the
-# legacy status.json for older builds.
+# for Cursor agent hooks or "codex" for Codex CLI. Writes
+# ~/.claude-orb/sources/<source>.json and updates the legacy status.json for older
+# builds. Timestamps are always "now" UTC so a quiet source cannot invent a future
+# stamp; abandoned sessions should write done (SessionEnd/Stop) so stale working
+# does not outrank fresher quieter sources forever.
 #
 # This must never fail a hook: every path exits 0.
 

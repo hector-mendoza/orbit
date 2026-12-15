@@ -8,7 +8,7 @@ straightforward.
 ```bash
 npm install
 npm run vendor:avatar   # rebuilds src/vendor/avatar-web.js if the package version changed
-npm run install-hooks   # Claude Code + Cursor hooks (backs up settings first)
+npm run install-hooks   # Claude Code + Cursor hooks (add --with-codex for Codex CLI)
 npm run test:status     # status writer unit tests
 npm run dev
 ```

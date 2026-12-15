@@ -4,7 +4,7 @@
 
 # Orbit
 
-**A desktop pet that shows what your Claude Code and Cursor agent sessions are doing — and watches your cursor while it does.**
+**A desktop pet that shows what your Claude Code, Cursor, and (opt-in) Codex CLI agent sessions are doing — and watches your cursor while it does.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-8fb0f9.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-8fb0f9.svg)](#install)
@@ -13,7 +13,7 @@
 
 A small creature floats on your desktop in a transparent, always-on-top window. It follows your cursor, glows softly while an agent works, turns amber when something needs you, throws confetti when a run finishes, and dozes when nothing is happening. See [Looks](#looks) for the Avatar Lab skins.
 
-[Download releases](https://github.com/hector-mendoza/orbit/releases) · [Quick start](#quick-start) · [Cursor setup](#cursor-agent-support)
+[Download releases](https://github.com/hector-mendoza/orbit/releases) · [Quick start](#quick-start) · [Cursor setup](#cursor-agent-support) · [Codex setup](#codex-cli-opt-in)
 
 </div>
 
@@ -45,7 +45,7 @@ npm run dev
 
 ## Features
 
-- **One pet, all sessions** — merges Claude Code and Cursor activity; shows whichever source updated most recently.
+- **One pet, all sessions** — merges Claude Code, Cursor, and opt-in Codex CLI activity; shows whichever source updated most recently.
 - **Six states** — `working`, `waiting`, `blocked`, `failed`, `done`, `idle` (auto-idle after 5 minutes with no update).
 - **9 Avatar Lab skins** — Moony, Loaf, Boo, Ink, Jelly, Spark, Clover, Cubee, Cloudee — see [Looks](#looks).
 
@@ -131,7 +131,7 @@ Prefer **`npm run dev`** while iterating; use the installed app (not `target/deb
 
 ## How Orbit detects sessions
 
-Orbit does not talk to Claude or Cursor over the network. **Lifecycle hooks** run small scripts on your machine and write JSON status files under `~/.claude-orb/`.
+Orbit does not talk to Claude, Cursor, or Codex over the network. **Lifecycle hooks** run small scripts on your machine and write JSON status files under `~/.claude-orb/`.
 
 ### Pluggable sources
 
@@ -139,9 +139,10 @@ Orbit does not talk to Claude or Cursor over the network. **Lifecycle hooks** ru
 | ------ | ------ | ------ |
 | **Claude Code** | `~/.claude/settings.json` hooks | `~/.claude-orb/update-status.sh` (`claude-code`) |
 | **Cursor** | `~/.cursor/hooks.json` | same script (`cursor`) |
-| *Future* | add `~/.claude-orb/sources/<name>.json` | your hook script |
+| **Codex CLI** (opt-in) | `~/.codex/hooks.json` | same script (`codex`) |
+| *Custom* | add `~/.claude-orb/sources/<name>.json` | your hook script |
 
-The app reads `~/.claude-orb/sources/*.json`, picks the **newest `timestamp`**, and shows that state. Legacy `status.json` is still read for compatibility.
+The app reads `~/.claude-orb/sources/*.json`, picks the **newest `timestamp`**, and shows that state. Legacy `status.json` is still read for compatibility. Writers always stamp wall-clock UTC; map session end events to `done` so an abandoned third source cannot leave a stale `working` that outranks quieter fresher writes. Records older than five minutes still fall back to **idle** in the UI.
 
 ### Claude Code
 
@@ -173,6 +174,33 @@ Re-register Cursor only:
 ```bash
 python3 scripts/install-cursor-hooks.py
 ```
+
+### Codex CLI (opt-in)
+
+[Codex hooks](https://learn.chatgpt.com/docs/hooks) (`~/.codex/hooks.json`, or `$CODEX_HOME/hooks.json`) are **not** installed by default. Spike notes: Codex has the cleanest documented local lifecycle hooks among Codex / Aider / Gemini CLI (Aider has no lifecycle hooks; Gemini also has hooks but Codex was preferred).
+
+Enable alongside Claude + Cursor:
+
+```bash
+bash scripts/install.sh --with-codex
+# or: ORBIT_INSTALL_CODEX=1 bash scripts/install.sh
+# or re-register Codex only:
+python3 scripts/install-codex-hooks.py
+```
+
+Event map:
+
+- **Working** — `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `SubagentStart`
+- **Blocked** — `PermissionRequest`
+- **Done** — `Stop`, `SessionEnd`, `Interrupt` (clears activity so a dead session does not keep `working`)
+
+`SessionStart` is intentionally **not** wired — opening Codex must not mint a fresh `working` timestamp that steals the merge.
+
+**Limits:**
+
+- After install, open `/hooks` in Codex and **trust** the Orbit entries (non-managed hooks stay skipped until reviewed).
+- On Windows, Codex uses `commandWindows` → `python …/orbit_status_writer.py` so Git Bash is optional for Codex; Claude/Cursor hooks still prefer bash.
+- Hook commands must exit `0`; Orbit’s writer is fail-safe and writes atomically.
 
 ## Configuration
 
@@ -217,7 +245,8 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | Pet stuck on **idle** | Run `install.sh` again; restart Claude Code / reload Cursor; check `~/.claude-orb/sources/` updates when you prompt. |
 | **Claude** hooks missing | `npm run install-hooks`; confirm `~/.claude/settings.json` contains `# orbit-hook`. |
 | **Cursor** hooks missing | `python3 scripts/install-cursor-hooks.py`; confirm `~/.cursor/hooks.json` contains `# orbit-cursor-hook`. |
-| **Windows** hooks silent | Use Git Bash; ensure `bash` and `python3` are on PATH for Cursor. |
+| **Codex** hooks missing | `bash scripts/install.sh --with-codex` (or `python3 scripts/install-codex-hooks.py`); trust hooks via Codex `/hooks`; confirm `~/.codex/hooks.json` contains `# orbit-codex-hook`. |
+| **Windows** hooks silent | Use Git Bash for Claude/Cursor; ensure `bash`/`python3` (or `python`) are on PATH. Codex can use `commandWindows` → python. |
 | **Can't open** macOS app | Remove quarantine (`xattr` above) or build from source. |
 | Wrong **editor** on click | Set `"editor": "Cursor"` or `"Visual Studio Code"` in `config.json`. |
 

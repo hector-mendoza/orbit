@@ -55,6 +55,7 @@ for (const rel of [
   "scripts/update-status.sh",
   "scripts/install.sh",
   "scripts/install-cursor-hooks.py",
+  "scripts/install-codex-hooks.py",
 ]) {
   files.push(join(root, rel));
 }
