@@ -554,6 +554,9 @@ async function poll() {
  * native drag on mousedown and swallows the click event, so a click could never be
  * distinguished from a drag. Instead: watch how far the pointer travels while held, and
  * only hand off to the native drag once it passes a threshold.
+ *
+ * `onClick` receives `{ altKey }` from the press so Alt-click can run extras without
+ * changing the primary open-project path.
  */
 function wirePointer(onClick) {
   const stage = document.getElementById("stage");
@@ -562,11 +565,13 @@ function wirePointer(onClick) {
   let pressY = 0;
   let pressed = false;
   let dragging = false;
+  let altKey = false;
 
   stage.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
     pressed = true;
     dragging = false;
+    altKey = e.altKey;
     pressX = e.screenX;
     pressY = e.screenY;
   });
@@ -583,8 +588,9 @@ function wirePointer(onClick) {
   });
 
   window.addEventListener("mouseup", () => {
-    if (pressed && !dragging) onClick();
+    if (pressed && !dragging) onClick({ altKey });
     pressed = false;
+    altKey = false;
   });
 }
 
@@ -709,11 +715,17 @@ if (tauri) {
     tauri.core.invoke("set_skin", { name: next });
   });
 
-  wirePointer(async () => {
+  wirePointer(async ({ altKey }) => {
     if (studioTookClick()) return;
     const handled = window.OrbitDock?.handleDockClick(() => false);
     if (handled) {
       poke();
+      return;
+    }
+    // Alt-click: poke only — primary click stays open-project.
+    if (altKey) {
+      poke();
+      flashHud("poke");
       return;
     }
     poke();
@@ -734,6 +746,13 @@ if (tauri) {
   tauri.event.listen("skin-changed", (e) => {
     avatarReady = setSkin(e.payload);
   });
+  tauri.event.listen("flash-hud", (e) => {
+    flashHud(String(e.payload ?? ""));
+  });
+  tauri.event.listen("poke-avatar", () => {
+    poke();
+    flashHud("poke");
+  });
 
   poll();
   setInterval(poll, POLL_MS);
@@ -751,9 +770,10 @@ if (tauri) {
     if (e.target instanceof Element && e.target.closest("#color-studio")) return;
     avatarReady = setSkin(SKIN_ORDER[(SKIN_ORDER.indexOf(skinName) + 1) % SKIN_ORDER.length]);
   });
-  wirePointer(() => {
+  wirePointer(({ altKey }) => {
     if (studioTookClick()) return;
     poke();
+    if (altKey) flashHud("poke");
   });
 
   const pinned = previewParams.get("state");
