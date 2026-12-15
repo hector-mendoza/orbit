@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write Orbit per-source status files from hook stdin payloads (Claude Code, Cursor, …)."""
+"""Write Orbit per-source status files from hook stdin payloads (Claude Code, Cursor, Codex, …)."""
 
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ def resolve_session_id(source: str, payload: dict) -> str:
             val = payload.get(key)
             if val:
                 return str(val)
+    # Claude Code and Codex CLI both put session_id on the hook payload.
     for key in ("session_id", "conversation_id"):
         val = payload.get(key)
         if val:
@@ -56,6 +57,7 @@ def resolve_session_id(source: str, payload: dict) -> str:
     return (
         os.environ.get("CLAUDE_SESSION_ID")
         or os.environ.get("CURSOR_CONVERSATION_ID")
+        or os.environ.get("CODEX_SESSION_ID")
         or "unknown"
     )
 

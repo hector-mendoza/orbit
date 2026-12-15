@@ -88,6 +88,73 @@ class OrbitStatusWriterTests(unittest.TestCase):
             legacy = json.loads((orb / "status.json").read_text())
             self.assertEqual(legacy["state"], "failed")
 
+    def test_codex_payload(self) -> None:
+        payload = {
+            "session_id": "codex-sess-9",
+            "cwd": "/home/dev/widgets",
+            "hook_event_name": "UserPromptSubmit",
+            "transcript_path": None,
+            "model": "gpt-5",
+        }
+        rec = osw.build_record("working", "codex", payload)
+        self.assertEqual(rec["source"], "codex")
+        self.assertEqual(rec["session_id"], "codex-sess-9")
+        self.assertEqual(rec["project"], "widgets")
+        self.assertEqual(rec["cwd"], "/home/dev/widgets")
+        self.assertTrue(rec["timestamp"].endswith("Z"))
+
+    def test_writes_codex_source_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            orb = Path(tmp)
+            osw.write_status(
+                "done",
+                "codex",
+                '{"session_id":"cx1","cwd":"/tmp/demo"}',
+                orb,
+            )
+            src = orb / "sources" / "codex.json"
+            self.assertTrue(src.is_file())
+            data = json.loads(src.read_text())
+            self.assertEqual(data["state"], "done")
+            self.assertEqual(data["source"], "codex")
+            self.assertEqual(data["session_id"], "cx1")
+
+    def test_stale_codex_cannot_outrank_fresher_source(self) -> None:
+        """Freshest-timestamp merge: an older sources/codex.json must lose."""
+        with tempfile.TemporaryDirectory() as tmp:
+            orb = Path(tmp)
+            sources = orb / "sources"
+            sources.mkdir(parents=True)
+            stale = {
+                "state": "working",
+                "source": "codex",
+                "project": "old",
+                "cwd": "/tmp/old",
+                "timestamp": "2026-01-01T00:00:00Z",
+                "session_id": "stale",
+            }
+            fresh = {
+                "state": "waiting",
+                "source": "cursor",
+                "project": "orbit",
+                "cwd": "/tmp/orbit",
+                "timestamp": "2026-06-01T12:00:00Z",
+                "session_id": "fresh",
+            }
+            osw.write_atomic(sources / "codex.json", stale)
+            osw.write_atomic(sources / "cursor.json", fresh)
+
+            def ts_key(path: Path) -> str:
+                return json.loads(path.read_text()).get("timestamp") or ""
+
+            # Same lexicographic rule Rust merge uses for …T…Z stamps.
+            self.assertLess(ts_key(sources / "codex.json"), ts_key(sources / "cursor.json"))
+            winner = max(
+                (sources / "codex.json", sources / "cursor.json"),
+                key=ts_key,
+            )
+            self.assertEqual(json.loads(winner.read_text())["source"], "cursor")
+
 
 if __name__ == "__main__":
     unittest.main()

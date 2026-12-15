@@ -5,6 +5,10 @@
 # Safe to re-run: existing Orbit hook entries are replaced, not duplicated, and any
 # hooks you already have from other tools are left untouched. Backs up settings.json
 # before writing.
+#
+# Codex CLI hooks are opt-in (not installed by default):
+#   bash scripts/install.sh --with-codex
+#   ORBIT_INSTALL_CODEX=1 bash scripts/install.sh
 
 set -euo pipefail
 
@@ -12,6 +16,16 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
 ORB_DIR="$HOME/.claude-orb"
 SETTINGS="$HOME/.claude/settings.json"
 RAW_BASE="https://raw.githubusercontent.com/hector-mendoza/orbit/main"
+
+WITH_CODEX=0
+if [ "${ORBIT_INSTALL_CODEX:-0}" = "1" ]; then
+  WITH_CODEX=1
+fi
+for arg in "$@"; do
+  case "$arg" in
+    --with-codex) WITH_CODEX=1 ;;
+  esac
+done
 
 mkdir -p "$ORB_DIR" "$HOME/.claude"
 
@@ -139,6 +153,34 @@ if [ -n "$CURSOR_INSTALL" ] && [ -f "$CURSOR_INSTALL" ] && command -v python3 >/
   python3 "$CURSOR_INSTALL" || echo "  (cursor hooks skipped — run python3 scripts/install-cursor-hooks.py later)"
 fi
 
+if [ "$WITH_CODEX" = "1" ]; then
+  CODEX_INSTALL="$HERE/install-codex-hooks.py"
+  if [ ! -f "$CODEX_INSTALL" ]; then
+    CODEX_DL="$(mktemp)"
+    if curl -fsSL "$RAW_BASE/scripts/install-codex-hooks.py" -o "$CODEX_DL"; then
+      CODEX_INSTALL="$CODEX_DL"
+    else
+      CODEX_INSTALL=""
+    fi
+  fi
+  if [ -n "$CODEX_INSTALL" ] && [ -f "$CODEX_INSTALL" ] && command -v python3 >/dev/null 2>&1; then
+    echo
+    echo "Registering Codex CLI hooks in ~/.codex/hooks.json (opt-in)"
+    python3 "$CODEX_INSTALL" || echo "  (codex hooks skipped — run python3 scripts/install-codex-hooks.py later)"
+  else
+    echo
+    echo "  (codex hooks skipped — install-codex-hooks.py or python3 missing)"
+  fi
+else
+  echo
+  echo "Codex CLI hooks skipped (opt-in). Enable with:"
+  echo "  bash scripts/install.sh --with-codex"
+  echo "  # or: ORBIT_INSTALL_CODEX=1 bash scripts/install.sh"
+fi
+
 echo
 echo "Done. Restart any running Claude Code sessions so they pick up the new hooks."
 echo "Restart Cursor (or reload the window) so Cursor hooks take effect."
+if [ "$WITH_CODEX" = "1" ]; then
+  echo "In Codex, open /hooks and trust the Orbit entries, then start a new session."
+fi

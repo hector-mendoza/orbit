@@ -13,7 +13,7 @@ npm run vendor:avatar    # rebuild src/vendor/avatar-web.js after package bumps
 npm run test:status      # python status-writer tests
 npm run check:js         # node --check on src/*.js and scripts/*.mjs
 npm run lint:rust        # fmt + clippy -D warnings
-npm run install-hooks    # Claude Code + Cursor hooks
+npm run install-hooks    # Claude Code + Cursor hooks (add --with-codex for Codex CLI)
 npm run dev / build      # Tauri
 ```
 
@@ -24,7 +24,7 @@ npm run dev / build      # Tauri
 | Renderer | `src/` | Transparent orb UI (`orb.js`, `dock.js`, skins, vendor avatar) |
 | Characters | `src/characters/*.avatar.json` | Avatar Lab procedural skins |
 | Native shell | `src-tauri/` | Tray, config, status merge, window chrome |
-| Hooks | `scripts/update-status.sh`, `orbit_status_writer.py`, `install.sh` | Write `~/.claude-orb/sources/<source>.json` |
+| Hooks | `scripts/update-status.sh`, `orbit_status_writer.py`, `install.sh` (+ opt-in `install-codex-hooks.py`) | Write `~/.claude-orb/sources/<source>.json` |
 
 Status merge picks the freshest `timestamp` across sources + legacy `status.json`.
 States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to Avatar Lab via

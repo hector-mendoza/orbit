@@ -4,6 +4,11 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in **Codex CLI** status source (`sources/codex.json`) via `install.sh --with-codex` /
+  `install-codex-hooks.py`, with writer tests and README docs.
+
 ## [0.3.4] - 2026-12-12
 
 ### Added

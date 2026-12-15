@@ -299,20 +299,21 @@ const root = document.documentElement;
 
 let newestTs = 0;
 let lastEventKey = "";
-/** Last winning agent source (`claude-code` / `cursor`) seen by ingest — drives the glyph flash. */
+/** Last winning agent source (`claude-code` / `cursor` / `codex`) seen by ingest — drives the glyph flash. */
 let lastSourceId = "";
 
 const SOURCE_FLASH_MS = 1500;
-const AGENT_SOURCES = new Set(["claude-code", "cursor"]);
+const AGENT_SOURCES = new Set(["claude-code", "cursor", "codex"]);
 
 function sourceGlyph(id) {
   if (id === "claude-code") return "C";
   if (id === "cursor") return "⌘";
+  if (id === "codex") return "X";
   return "";
 }
 
 /**
- * When the freshest merge flips between Claude and Cursor, flash a one-glyph label
+ * When the freshest merge flips between known agent sources, flash a one-glyph label
  * on the text chip (~1.5s). First paint and unknown sources stay quiet.
  */
 function maybeFlashSource(nextRaw) {
@@ -335,7 +336,8 @@ function syncHud(flashText) {
     hud.hidden = false;
     hudState.textContent = flashText;
     hud.dataset.flash = "1";
-    hud.dataset.sourceFlash = flashText === "C" || flashText === "⌘" ? "1" : "0";
+    hud.dataset.sourceFlash =
+      flashText === "C" || flashText === "⌘" || flashText === "X" ? "1" : "0";
     return;
   }
   hud.dataset.sourceFlash = "0";
@@ -625,7 +627,7 @@ if (tauri) {
   const pinned = previewParams.get("state");
   // Preview query only. Real ids are canonicalized in Rust before they reach ingest.
   const pinnedFlashSource = (previewParams.get("flashSource") || "").trim().toLowerCase();
-  const sources = ["claude-code", "cursor"];
+  const sources = ["claude-code", "cursor", "codex"];
   const fake = (s, i, source = sources[i % sources.length]) =>
     ingest({
       status: {
@@ -639,7 +641,7 @@ if (tauri) {
 
   avatarReady.then(() => {
     if (pinned && VALID_STATES.has(pinned)) {
-      // ?flashSource=cursor|claude-code — hold a source glyph for screenshots / QA.
+      // ?flashSource=cursor|claude-code|codex — hold a source glyph for screenshots / QA.
       if (AGENT_SOURCES.has(pinnedFlashSource)) {
         lastSourceId =
           pinnedFlashSource === "cursor" ? "claude-code" : "cursor";
@@ -652,7 +654,7 @@ if (tauri) {
       let i = 0;
       const tick = () => fake(pinned, i++);
       tick();
-      // Alternate Claude ↔ Cursor so the source glyph flash is visible while pinned.
+      // Alternate known sources so the source glyph flash is visible while pinned.
       setInterval(tick, pinned === "done" ? 2600 : 3200);
     } else {
       let i = 0;
