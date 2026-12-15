@@ -7,10 +7,13 @@
 
 import { createAvatar } from "./vendor/avatar-web.js";
 import {
+  AVATAR_LONG_WORKING_MS,
   AVATAR_SIZE,
   AVATAR_SIZE_COMPACT,
+  AVATAR_SPIN_CHANCE,
   AVATAR_STATE,
   AVATAR_SETTLE_AFTER_MS,
+  AVATAR_VARIETY_MS,
   CHIP_STATES,
   DEFAULT_SKIN,
   GRID_H,
@@ -79,18 +82,124 @@ let avatarReady = null;
 let mountedSize = 0;
 const characterCache = new Map();
 const avatarStateCycle = Object.create(null);
+/** When the current Orbit status was entered — gates long-working `searching`. */
+let statusEnteredAt = 0;
+let varietyTimer = null;
+/** Last Lab catalogue state successfully applied (preview / debug). */
+let currentLabState = null;
+/** One-shot: force `searching` the first time long-working variety unlocks. */
+let longWorkingSearchApplied = false;
 
-function pickAvatarState(state, advance = true) {
-  const candidate = AVATAR_STATE[state] ?? "idle";
-  if (!Array.isArray(candidate)) return candidate;
-  if (!candidate.length) return "idle";
-  const idx = avatarStateCycle[state] ?? 0;
-  if (advance) avatarStateCycle[state] = idx + 1;
-  return candidate[idx % candidate.length] ?? "idle";
+/** Lab candidates for this Orbit status, optionally gated for long working. */
+function candidatesFor(orbitState) {
+  const raw = AVATAR_STATE[orbitState] ?? ["idle"];
+  const list = Array.isArray(raw) ? raw : [raw];
+  if (!list.length) return ["idle"];
+  if (orbitState !== "working") return list;
+  // Keep short working on the core poses; unlock searching after a long stretch
+  // (or once the one-shot unlock tick has already landed on it).
+  if (
+    !longWorkingSearchApplied &&
+    performance.now() - statusEnteredAt < AVATAR_LONG_WORKING_MS
+  ) {
+    const short = list.filter((name) => name !== "searching");
+    return short.length ? short : list;
+  }
+  return list;
+}
+
+/**
+ * Pick a Lab state name for createAvatar / setState.
+ * Walks the candidate list when a name is unknown (`setState` → false).
+ */
+function pickAvatarState(orbitState, advance = true) {
+  const list = candidatesFor(orbitState);
+  const idx = avatarStateCycle[orbitState] ?? 0;
+  const begin = idx % list.length;
+  if (advance) avatarStateCycle[orbitState] = idx + 1;
+  return list[begin] ?? "idle";
+}
+
+/** Apply a Lab pose, falling back through candidates if the skin/catalogue rejects one. */
+function applyLabState(orbitState, { advance = true } = {}) {
+  // Skip (and do not advance the cycle) until createAvatar has produced a controller —
+  // mirrors the old `avatar?.setState(pick…)` short-circuit on first paint.
+  if (!avatar) return null;
+  const list = candidatesFor(orbitState);
+  const idx = avatarStateCycle[orbitState] ?? 0;
+  const begin = idx % list.length;
+  for (let i = 0; i < list.length; i++) {
+    const name = list[(begin + i) % list.length];
+    if (avatar.setState(name)) {
+      if (advance) avatarStateCycle[orbitState] = idx + i + 1;
+      currentLabState = name;
+      return name;
+    }
+  }
+  if (advance) avatarStateCycle[orbitState] = idx + 1;
+  avatar.setState("idle");
+  currentLabState = "idle";
+  return "idle";
 }
 
 function settleAfterMsFor(state) {
   return AVATAR_SETTLE_AFTER_MS[state] ?? 0;
+}
+
+function varietyMsFor(state) {
+  return AVATAR_VARIETY_MS[state] ?? 0;
+}
+
+function clearVarietyTimer() {
+  if (varietyTimer != null) {
+    clearTimeout(varietyTimer);
+    varietyTimer = null;
+  }
+}
+
+/**
+ * Rotate Lab poses while Orbit status stays put (idle + long working).
+ * Respects prefers-reduced-motion and re-applies settle timers after each tick.
+ */
+function scheduleVariety() {
+  clearVarietyTimer();
+  if (prefersReducedMotion || !avatar) return;
+  const interval = varietyMsFor(currentState);
+  if (!interval) return;
+
+  let delay = interval;
+  if (currentState === "working") {
+    const untilLong = AVATAR_LONG_WORKING_MS - (performance.now() - statusEnteredAt);
+    if (untilLong > 0) delay = Math.max(interval, untilLong);
+  }
+
+  varietyTimer = setTimeout(() => {
+    varietyTimer = null;
+    if (prefersReducedMotion || !avatar) return;
+    if (!varietyMsFor(currentState)) return;
+
+    // First working variety tick is already delayed until AVATAR_LONG_WORKING_MS, so
+    // treat it as the searching unlock (avoid a ms-level race on the elapsed check).
+    const longWorkingUnlock =
+      currentState === "working" && !longWorkingSearchApplied;
+    if (longWorkingUnlock) {
+      longWorkingSearchApplied = true;
+      // Bypass candidatesFor gating — elapsed may be a few ms shy of LONG_WORKING_MS.
+      if (avatar.setState("searching")) {
+        currentLabState = "searching";
+        const full = AVATAR_STATE.working ?? [];
+        const si = full.indexOf("searching");
+        if (si >= 0) avatarStateCycle.working = si + 1;
+      } else {
+        applyLabState(currentState, { advance: true });
+      }
+    } else {
+      applyLabState(currentState, { advance: true });
+    }
+
+    avatar.setSettleAfterMs(settleAfterMsFor(currentState));
+    scheduleVariety();
+  }, delay);
 }
 
 async function loadCharacter(name) {
@@ -149,6 +258,7 @@ function paintCharacter(name, character) {
 }
 
 function mountAvatar(character, state) {
+  clearVarietyTimer();
   if (avatar) {
     avatar.destroy();
     avatar = null;
@@ -156,16 +266,24 @@ function mountAvatar(character, state) {
   host.replaceChildren();
   const size = avatarPixelSize();
   mountedSize = size;
+  const initialLab = pickAvatarState(state, false);
   avatar = createAvatar(host, {
     character,
-    state: pickAvatarState(state, false),
+    state: initialLab,
     size,
     followPointer: true,
     ariaLabel: skinLabel(skinName),
     className: "orbit-avatar",
   });
+  currentLabState = initialLab;
+  // Re-apply via setState so unknown catalogue names fall back without remounting.
+  applyLabState(state, { advance: false });
+  // First mount for this Orbit status: point the cycle past the opening pose so
+  // in-status variety does not re-play sleeping/working on the first tick.
+  if (!(state in avatarStateCycle)) avatarStateCycle[state] = 1;
   avatar.setSettleAfterMs(settleAfterMsFor(state));
-  reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size });
+  scheduleVariety();
+  reportUiDebug({ mounted: true, hasAvatarApi: !!avatar, size, lab: currentLabState });
 }
 
 /** Remount at compact/normal SVG size without changing skin or state. */
@@ -230,26 +348,29 @@ function poke() {
 }
 
 function transitionGesture(prevState, nextState) {
-  if (!avatar || prevState === nextState) return;
+  if (!avatar || prevState === nextState || prefersReducedMotion) return;
+  // Rare spin flourish on non-done transitions (done already spins via celebrate).
+  const rareSpin = nextState !== "done" && Math.random() < AVATAR_SPIN_CHANCE;
   if (
     (prevState === "idle" || prevState === "waiting" || prevState === "blocked") &&
     nextState === "working"
   ) {
-    avatar.poke("nod");
+    avatar.poke(rareSpin ? "spin" : "nod");
     return;
   }
   if (prevState === "working" && (nextState === "waiting" || nextState === "blocked")) {
-    avatar.poke("bounce");
+    avatar.poke(rareSpin ? "spin" : "bounce");
     return;
   }
   if (nextState === "failed") {
-    avatar.poke("bounce");
+    avatar.poke(rareSpin ? "spin" : "bounce");
     return;
   }
   if (prevState === "done" && nextState === "idle") {
-    avatar.poke("bounce");
+    avatar.poke(rareSpin ? "spin" : "bounce");
     return;
   }
+  if (rareSpin) avatar.poke("spin");
 }
 
 function render(now) {
@@ -362,9 +483,12 @@ function applyState(state) {
   const cfg = STATES[currentState] ?? STATES.idle;
   root.style.setProperty("--glow-color", cfg.glow);
   if (changed) {
-    avatar?.setState(pickAvatarState(currentState));
+    statusEnteredAt = performance.now();
+    longWorkingSearchApplied = false;
+    applyLabState(currentState, { advance: true });
     avatar?.setSettleAfterMs(settleAfterMsFor(currentState));
     transitionGesture(prev, currentState);
+    scheduleVariety();
   }
   if (!hudFlashUntil || performance.now() >= hudFlashUntil) syncHud();
 }
@@ -614,6 +738,14 @@ if (tauri) {
   poll();
   setInterval(poll, POLL_MS);
 } else {
+  // Preview-only probe for A/B (idle variety, Lab fallbacks) — not used by the Tauri shell.
+  window.__orbitDebug = {
+    getOrbitState: () => currentState,
+    getLabState: () => currentLabState,
+    getCycle: () => ({ ...avatarStateCycle }),
+    getSkin: () => skinName,
+  };
+
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     if (e.target instanceof Element && e.target.closest("#color-studio")) return;
