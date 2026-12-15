@@ -9,7 +9,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..");
-const crates = ["tauri", "tauri-build", "tauri-plugin-autostart"];
+const crates = [
+  "tauri",
+  "tauri-build",
+  "tauri-plugin-autostart",
+  "tauri-plugin-notification",
+];
 const errors = [];
 
 function read(rel) {

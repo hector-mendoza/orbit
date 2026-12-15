@@ -15,6 +15,7 @@
     "core:window:allow-outer-size",
     "core:window:allow-current-monitor",
     "core:webview:allow-internal-toggle-devtools",
-    "autostart:default"
+    "autostart:default",
+    "notification:default"
   ]
 }

@@ -213,6 +213,8 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | `dock_edge` | `none` | Pin/tuck to a screen edge (`left`/`right`/`top`/`bottom`, or corners via drag) |
 | `editor` | *(auto)* | App name/binary for click-to-open |
 | `colors` | *(catalogue palette)* | Per-skin overrides, for example `{ "cat": { "primary": "#d45d8c" } }`. Omitted roles stay on the colours in `src/skins.js`. |
+| `sounds` | `false` | Short Web Audio chime when status transitions to `done` or `waiting` (tray: **Play chime**) |
+| `notify_on` | `[]` | OS notifications for listed states (`done` / `waiting`). Empty = off. Tray checkboxes request permission only when enabled. |
 
 ### Status file shape
 
@@ -236,7 +238,7 @@ All settings live in `~/.claude-orb/config.json` (merged per key):
 | **Drag** | Move window |
 | **Right-click** | Cycle skins |
 | **Tray → Look → Color studio** | Recolor the current skin. Reset restores its palette. Click the pet or press Escape to close |
-| **Tray** | Open project, Reveal in Finder/Explorer, Copy path, Poke; skins, Color studio, compact size, **Pin to edge**, login item, quit |
+| **Tray** | Open project, Reveal in Finder/Explorer, Copy path, Poke; skins, Color studio, compact size, **Pin to edge**, login item, **Play chime**, **Notify on done/waiting**, quit |
 | **Drag to edge** | Tuck against that edge (hover reveals; click undocks) |
 
 ## Troubleshooting

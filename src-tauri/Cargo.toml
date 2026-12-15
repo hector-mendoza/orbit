@@ -17,6 +17,8 @@ tauri = { version = "~2.11.5", features = ["macos-private-api", "tray-icon", "im
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-autostart = "~2.5.1"
+# 2.5+ needs tauri ^2.12; Orbit pins tauri ~2.11, so stay on 2.4.x.
+tauri-plugin-notification = "~2.4.0"
 
 [profile.release]
 codegen-units = 1
