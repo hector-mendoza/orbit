@@ -4,12 +4,16 @@ All notable changes to Orbit are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-15
+
 ### Added
 
 - Opt-in **Codex CLI** status source (`sources/codex.json`) via `install.sh --with-codex` /
-  `install-codex-hooks.py`, with writer tests and README docs.
+  `install-codex-hooks.py`, with writer tests and README docs (#60).
+- Idle / long-working **Avatar Lab pose variety** (catalogue cycling; optional rare spin) (#63).
 - Tray click actions: **Open project**, **Reveal in Finder/Explorer**, **Copy path**, and **Poke**.
-  Primary click still opens the project; **Alt-click** pokes without opening.
+  Primary click still opens the project; **Alt-click** pokes without opening (#61).
+- Optional **done/waiting chime** and **OS notifications** (off by default; tray toggles) (#62).
 
 ## [0.3.4] - 2026-12-12
 
