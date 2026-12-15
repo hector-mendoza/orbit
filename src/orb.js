@@ -25,6 +25,15 @@ import {
   STATES,
   VALID_STATES,
 } from "./config.js";
+import {
+  alertsPrimed,
+  enablePreviewSounds,
+  markAlertsPrimed,
+  onStateTransition,
+  setNotifyOn,
+  setSoundsEnabled,
+  unlockAudioOnGesture,
+} from "./alerts.js";
 import { celebrate, drawConfetti, stepConfetti, trail } from "./confetti.js";
 import { createColorStudio } from "./color-studio.js";
 import { loadColorOverrides } from "./color-store.js";
@@ -489,6 +498,8 @@ function applyState(state) {
     avatar?.setSettleAfterMs(settleAfterMsFor(currentState));
     transitionGesture(prev, currentState);
     scheduleVariety();
+    // Chime / OS notify only after the first ingest primes (skip startup paint).
+    onStateTransition(prev, currentState, invokeApi);
   }
   if (!hudFlashUntil || performance.now() >= hudFlashUntil) syncHud();
 }
@@ -502,8 +513,14 @@ function ingest(payload) {
   const raw = payload && payload.status;
   const state = raw && raw.state;
 
+  const primeAlerts = () => {
+    // First apply only primes — never chime/notify on launch or the initial poll.
+    if (!alertsPrimed()) markAlertsPrimed();
+  };
+
   if (!raw || !VALID_STATES.has(state)) {
     applyState("idle");
+    primeAlerts();
     return;
   }
 
@@ -522,6 +539,7 @@ function ingest(payload) {
 
   if (ageMs > IDLE_AFTER_MS) {
     applyState("idle");
+    primeAlerts();
     return;
   }
 
@@ -534,11 +552,32 @@ function ingest(payload) {
 
   applyState(state);
   maybeFlashSource(raw.source);
+  primeAlerts();
 }
 
 // ------------------------------------------------------------------- wiring up
 
 const tauri = window.__TAURI__;
+/** Thin invoke wrapper so alerts.js stays free of Tauri globals. */
+const invokeApi = tauri
+  ? {
+      invoke: (cmd, args) => tauri.core.invoke(cmd, args),
+    }
+  : null;
+
+async function loadAlertPrefs() {
+  if (!tauri) return;
+  try {
+    const [sounds, notifyOn] = await Promise.all([
+      tauri.core.invoke("get_sounds"),
+      tauri.core.invoke("get_notify_on"),
+    ]);
+    setSoundsEnabled(!!sounds);
+    setNotifyOn(notifyOn);
+  } catch (err) {
+    console.error("alert prefs failed", err);
+  }
+}
 
 async function poll() {
   try {
@@ -546,6 +585,7 @@ async function poll() {
   } catch (err) {
     console.error("read_status failed", err);
     applyState("idle");
+    if (!alertsPrimed()) markAlertsPrimed();
   }
 }
 
@@ -753,9 +793,17 @@ if (tauri) {
     poke();
     flashHud("poke");
   });
+  tauri.event.listen("sounds-changed", (e) => {
+    setSoundsEnabled(!!e.payload);
+  });
+  tauri.event.listen("notify-on-changed", (e) => {
+    setNotifyOn(e.payload);
+  });
 
-  poll();
-  setInterval(poll, POLL_MS);
+  loadAlertPrefs().then(() => {
+    poll();
+    setInterval(poll, POLL_MS);
+  });
 } else {
   // Preview-only probe for A/B (idle variety, Lab fallbacks) — not used by the Tauri shell.
   window.__orbitDebug = {
@@ -779,6 +827,11 @@ if (tauri) {
   const pinned = previewParams.get("state");
   // Preview query only. Real ids are canonicalized in Rust before they reach ingest.
   const pinnedFlashSource = (previewParams.get("flashSource") || "").trim().toLowerCase();
+  // `?sounds=1` exercises the Web Audio chime while cycling states in preview.
+  if (previewParams.get("sounds") === "1") {
+    enablePreviewSounds();
+    unlockAudioOnGesture();
+  }
   const sources = ["claude-code", "cursor", "codex"];
   const fake = (s, i, source = sources[i % sources.length]) =>
     ingest({

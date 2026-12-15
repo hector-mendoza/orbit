@@ -8,9 +8,13 @@ use tauri::{
     Emitter, Manager, Wry,
 };
 use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_notification::{NotificationExt, PermissionState};
 
 mod skins_catalog;
 use skins_catalog::{DEFAULT_SKIN, SKINS};
+
+/// States that may trigger an OS notification when listed in `notify_on`.
+const NOTIFY_STATES: &[&str] = &["done", "waiting"];
 
 const SUPPORT_URL: &str = "https://buymeacoffee.com/hectormendoza";
 
@@ -293,6 +297,45 @@ fn read_bool(key: &str, default: bool) -> bool {
         .get(key)
         .and_then(|v| v.as_bool())
         .unwrap_or(default)
+}
+
+fn read_notify_on() -> Vec<String> {
+    read_config()
+        .get("notify_on")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str())
+                .filter(|s| NOTIFY_STATES.contains(s))
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default()
+}
+
+fn write_notify_on(states: &[String]) {
+    let cleaned: Vec<serde_json::Value> = states
+        .iter()
+        .filter(|s| NOTIFY_STATES.contains(&s.as_str()))
+        .map(|s| serde_json::Value::String(s.clone()))
+        .collect();
+    write_config_key("notify_on", serde_json::Value::Array(cleaned));
+}
+
+fn notify_on_enabled(state: &str) -> bool {
+    read_notify_on().iter().any(|s| s == state)
+}
+
+/// Ask only when the user turns a notify tray item on — never on launch.
+fn ensure_notify_permission(app: &tauri::AppHandle) {
+    match app.notification().permission_state() {
+        Ok(PermissionState::Granted) => {}
+        _ => {
+            if let Err(err) = app.notification().request_permission() {
+                eprintln!("notification permission request failed: {err}");
+            }
+        }
+    }
 }
 
 fn is_valid_dock_edge(edge: &str) -> bool {
@@ -587,6 +630,61 @@ fn set_compact(app: tauri::AppHandle, enabled: bool) {
 }
 
 #[tauri::command]
+fn get_sounds() -> bool {
+    read_bool("sounds", false)
+}
+
+#[tauri::command]
+fn set_sounds(app: tauri::AppHandle, enabled: bool) {
+    if read_bool("sounds", false) == enabled {
+        return;
+    }
+    write_config_key("sounds", serde_json::Value::Bool(enabled));
+    let _ = app.emit("sounds-changed", enabled);
+}
+
+#[tauri::command]
+fn get_notify_on() -> Vec<String> {
+    read_notify_on()
+}
+
+#[tauri::command]
+fn set_notify_on_state(app: tauri::AppHandle, state: String, enabled: bool) {
+    if !NOTIFY_STATES.contains(&state.as_str()) {
+        return;
+    }
+    let mut list = read_notify_on();
+    let currently = list.iter().any(|s| s == &state);
+    if currently == enabled {
+        return;
+    }
+    if enabled {
+        ensure_notify_permission(&app);
+        list.push(state);
+    } else {
+        list.retain(|s| s != &state);
+    }
+    write_notify_on(&list);
+    let _ = app.emit("notify-on-changed", list);
+}
+
+/// Show a native OS notification for a status transition (frontend gates transitions).
+#[tauri::command]
+fn notify_status(app: tauri::AppHandle, state: String) {
+    if !notify_on_enabled(&state) {
+        return;
+    }
+    let (title, body) = match state.as_str() {
+        "done" => ("Orbit", "Agent finished"),
+        "waiting" => ("Orbit", "Waiting for you"),
+        _ => return,
+    };
+    if let Err(err) = app.notification().builder().title(title).body(body).show() {
+        eprintln!("notify_status failed: {err}");
+    }
+}
+
+#[tauri::command]
 fn get_dock_edge() -> String {
     read_dock_edge()
 }
@@ -673,6 +771,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             read_status,
             get_skin,
@@ -684,6 +783,11 @@ pub fn run() {
             copy_project_path,
             get_compact,
             set_compact,
+            get_sounds,
+            set_sounds,
+            get_notify_on,
+            set_notify_on_state,
+            notify_status,
             get_dock_edge,
             set_dock_edge,
             write_ui_debug,
@@ -742,6 +846,27 @@ pub fn run() {
                 None::<&str>,
             )?;
 
+            let sounds_on = read_bool("sounds", false);
+            let sounds_item =
+                CheckMenuItem::with_id(app, "sounds", "Play chime", true, sounds_on, None::<&str>)?;
+            let notify_list = read_notify_on();
+            let notify_done_item = CheckMenuItem::with_id(
+                app,
+                "notify-done",
+                "Notify on done",
+                true,
+                notify_list.iter().any(|s| s == "done"),
+                None::<&str>,
+            )?;
+            let notify_waiting_item = CheckMenuItem::with_id(
+                app,
+                "notify-waiting",
+                "Notify on waiting",
+                true,
+                notify_list.iter().any(|s| s == "waiting"),
+                None::<&str>,
+            )?;
+
             let current_edge = read_dock_edge();
             let tray_edge = match current_edge.as_str() {
                 "left" | "right" | "top" | "bottom" | "none" => current_edge.as_str(),
@@ -787,6 +912,7 @@ pub fn run() {
             let quit_item = MenuItem::with_id(app, "quit", "Quit Orbit", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
             let sep_actions = PredefinedMenuItem::separator(app)?;
+            let sep_alerts = PredefinedMenuItem::separator(app)?;
             let sep_support = PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(
                 app,
@@ -801,6 +927,10 @@ pub fn run() {
                     &compact_item,
                     &pin_menu,
                     &login_item,
+                    &sep_alerts,
+                    &sounds_item,
+                    &notify_done_item,
+                    &notify_waiting_item,
                     &show,
                     &sep_support,
                     &coffee,
@@ -813,6 +943,9 @@ pub fn run() {
 
             let login_toggle = login_item.clone();
             let compact_toggle = compact_item.clone();
+            let sounds_toggle = sounds_item.clone();
+            let notify_done_toggle = notify_done_item.clone();
+            let notify_waiting_toggle = notify_waiting_item.clone();
             let show_toggle = show.clone();
             let mut tray = TrayIconBuilder::new()
                 .icon_as_template(true)
@@ -884,6 +1017,22 @@ pub fn run() {
                             let next = !currently;
                             set_compact(app.clone(), next);
                             let _ = compact_toggle.set_checked(next);
+                        }
+                        "sounds" => {
+                            let currently = read_bool("sounds", false);
+                            let next = !currently;
+                            set_sounds(app.clone(), next);
+                            let _ = sounds_toggle.set_checked(next);
+                        }
+                        "notify-done" => {
+                            let next = !notify_on_enabled("done");
+                            set_notify_on_state(app.clone(), "done".to_string(), next);
+                            let _ = notify_done_toggle.set_checked(notify_on_enabled("done"));
+                        }
+                        "notify-waiting" => {
+                            let next = !notify_on_enabled("waiting");
+                            set_notify_on_state(app.clone(), "waiting".to_string(), next);
+                            let _ = notify_waiting_toggle.set_checked(notify_on_enabled("waiting"));
                         }
                         "quit" => app.exit(0),
                         "coffee" => open_support_url(),
