@@ -48,6 +48,9 @@ jobs:
       - name: Status state lists agree
         run: npm run check:states
 
+      - name: Codex SessionEnd/Interrupt timeouts stay within 3s
+        run: npm run check:codex-hooks
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do

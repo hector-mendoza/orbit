@@ -62,15 +62,21 @@ def is_orbit_group(entry: dict) -> bool:
     )
 
 
-def orbit_handler(state: str) -> dict:
+# SessionEnd and Interrupt default to 1s and Codex clamps anything above 3s,
+# warning on every session start. Other events can keep a short 5s budget.
+SHORT_TIMEOUT_EVENTS = frozenset({"SessionEnd", "Interrupt"})
+
+
+def orbit_handler(event: str, state: str) -> dict:
     # timeout is seconds in Codex (Claude/Cursor use ms). Keep short so hooks
     # never stall the agent loop; writer always exits 0.
+    timeout = 3 if event in SHORT_TIMEOUT_EVENTS else 5
     return {
         "type": "command",
         "command": f'bash "{WRITER_SH}" {state} codex {MARKER}',
         # Native Windows Codex can run without Git Bash when python is on PATH.
         "commandWindows": f'python "{WRITER_PY}" {state} codex {MARKER}',
-        "timeout": 5,
+        "timeout": timeout,
     }
 
 
@@ -105,7 +111,7 @@ def main() -> None:
             print(f"  ! {event} is not a list, skipping")
             continue
         groups[:] = [g for g in groups if not is_orbit_group(g)]
-        groups.append({"hooks": [orbit_handler(state)]})
+        groups.append({"hooks": [orbit_handler(event, state)]})
         print(f"  registered {event} -> {state}")
 
     with hooks_path.open("w") as fh:
