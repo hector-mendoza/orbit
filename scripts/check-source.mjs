@@ -2,7 +2,10 @@
 // Source ids are canonicalized in one place: normalize_source_id in
 // src-tauri/src/lib.rs, which writes the id onto the status record.
 // orb.js used to fold `claude` / `claude-code` itself and also read a
-// top-level payload.source copy (#52). Pass a repo root to check another tree.
+// top-level payload.source copy (#52). The known-agent catalogue lives in
+// AGENT_SOURCES in src/config.js; orb.js must not re-list those ids (#60
+// copied claude-code / cursor / codex into a Set and a preview array).
+// Pass a repo root to check another tree.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +51,42 @@ for (const name of jsFiles) {
   if (/payload\.source/.test(text)) {
     errors.push(
       `${rel} reads payload.source. The merge id is status.source only; a top-level copy can disagree with the record.`,
+    );
+  }
+}
+
+function quoted(block) {
+  return [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+}
+
+const config = read("src/config.js");
+const sourcesMatch = config.match(/export const AGENT_SOURCES = \[([\s\S]*?)\];/);
+const sources = sourcesMatch ? quoted(sourcesMatch[1]) : null;
+if (!sources || sources.length === 0) {
+  errors.push(
+    "src/config.js has no AGENT_SOURCES array. That list is the known-agent catalogue the glyph flash and preview cycle walk.",
+  );
+} else {
+  const sourceSet = new Set(sources);
+  if (sourceSet.size !== sources.length) {
+    errors.push("src/config.js lists a source twice. AGENT_SOURCES should name each id once.");
+  }
+  if (sources.includes("claude")) {
+    errors.push(
+      'src/config.js AGENT_SOURCES has "claude". The canonical id is claude-code; normalize_source_id folds the alias.',
+    );
+  }
+
+  const orb = read("src/orb.js");
+  const arrays = /\[([^\[\]]*)\]/g;
+  let found;
+  while ((found = arrays.exec(orb))) {
+    if (!found[1].includes('"')) continue;
+    const names = quoted(found[1]);
+    if (names.length < 2 || !names.every((s) => sourceSet.has(s))) continue;
+    const line = orb.slice(0, found.index).split("\n").length;
+    errors.push(
+      `src/orb.js:${line} lists source ids on its own (${names.join(", ")}). Walk AGENT_SOURCES from src/config.js. A second array is how a new source misses the glyph flash or the preview cycle.`,
     );
   }
 }
