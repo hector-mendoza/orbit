@@ -1,4 +1,4 @@
-/* Orbit — desktop pet for Claude Code and Cursor agent status.
+/* Orbit — desktop pet for Claude Code, Cursor, and Codex CLI agent status.
  *
  * Renders Bible Strong Avatar Lab characters (SVG) that follow the pointer.
  * Status I/O, confetti and window chrome stay here; the creature itself comes
@@ -14,6 +14,7 @@ import {
   AVATAR_STATE,
   AVATAR_SETTLE_AFTER_MS,
   AVATAR_VARIETY_MS,
+  AGENT_SOURCES,
   CHIP_STATES,
   DEFAULT_SKIN,
   GRID_H,
@@ -433,7 +434,7 @@ let lastEventKey = "";
 let lastSourceId = "";
 
 const SOURCE_FLASH_MS = 1500;
-const AGENT_SOURCES = new Set(["claude-code", "cursor", "codex"]);
+const AGENT_SOURCE_SET = new Set(AGENT_SOURCES);
 
 function sourceGlyph(id) {
   if (id === "claude-code") return "C";
@@ -449,13 +450,13 @@ function sourceGlyph(id) {
 function maybeFlashSource(nextRaw) {
   // Ids arrive canonical from the merge (`normalize_source_id` in Rust).
   const next = nextRaw == null ? "" : String(nextRaw).trim();
-  if (!AGENT_SOURCES.has(next)) {
+  if (!AGENT_SOURCE_SET.has(next)) {
     if (next) lastSourceId = next;
     return;
   }
   const prev = lastSourceId;
   lastSourceId = next;
-  if (!prev || prev === next || !AGENT_SOURCES.has(prev)) return;
+  if (!prev || prev === next || !AGENT_SOURCE_SET.has(prev)) return;
   const glyph = sourceGlyph(next);
   if (glyph) flashHud(glyph, SOURCE_FLASH_MS);
 }
@@ -832,8 +833,7 @@ if (tauri) {
     enablePreviewSounds();
     unlockAudioOnGesture();
   }
-  const sources = ["claude-code", "cursor", "codex"];
-  const fake = (s, i, source = sources[i % sources.length]) =>
+  const fake = (s, i, source = AGENT_SOURCES[i % AGENT_SOURCES.length]) =>
     ingest({
       status: {
         state: s,
@@ -847,9 +847,9 @@ if (tauri) {
   avatarReady.then(() => {
     if (pinned && VALID_STATES.has(pinned)) {
       // ?flashSource=cursor|claude-code|codex — hold a source glyph for screenshots / QA.
-      if (AGENT_SOURCES.has(pinnedFlashSource)) {
+      if (AGENT_SOURCE_SET.has(pinnedFlashSource)) {
         lastSourceId =
-          pinnedFlashSource === "cursor" ? "claude-code" : "cursor";
+          AGENT_SOURCES.find((id) => id !== pinnedFlashSource) ?? AGENT_SOURCES[0];
         fake(pinned, 0, pinnedFlashSource);
         const glyph = sourceGlyph(pinnedFlashSource);
         // Keep the glyph up long enough that Playwright screenshot latency still catches it.

@@ -22,6 +22,13 @@ export const STATE_ORDER = [
 
 export const VALID_STATES = new Set(STATE_ORDER);
 
+/**
+ * Canonical agent source ids the glyph flash and preview cycle walk.
+ * Rust `normalize_source_id` folds `claude` onto `claude-code`; the UI reads
+ * `status.source` and must not keep a second copy of this list.
+ */
+export const AGENT_SOURCES = ["claude-code", "cursor", "codex"];
+
 /** Statuses that keep the HUD chip visible (glow via chip only). Subset of STATE_ORDER. */
 export const CHIP_STATES = new Set(["working", "waiting", "blocked", "failed"]);
 
