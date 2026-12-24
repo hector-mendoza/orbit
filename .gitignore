@@ -9,3 +9,7 @@ src-tauri/icons/orbit.iconset/
 .playwright-mcp/
 .preview-shots/
 .DS_Store
+
+# Playwright
+test-results/
+playwright-report/

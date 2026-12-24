@@ -88,6 +88,12 @@ jobs:
             head -c8 "$f" | od -An -tx1 | grep -q "89 50 4e 47" || { echo "$f is not a PNG"; exit 1; }
           done
 
+      - name: Browser smoke tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
   shell:
     name: Shell
     runs-on: ubuntu-latest
