@@ -25,9 +25,11 @@
     "check:webview": "node scripts/check-webview.mjs",
     "check:removed": "node scripts/check-removed-features.mjs",
     "check:states": "node scripts/check-states.mjs",
-    "check:codex-hooks": "node scripts/check-codex-hooks.mjs"
+    "check:codex-hooks": "node scripts/check-codex-hooks.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tauri-apps/cli": "^2.13.0",
     "esbuild": "^0.28.2"
   },
