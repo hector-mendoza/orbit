@@ -25,7 +25,9 @@
     "check:webview": "node scripts/check-webview.mjs",
     "check:removed": "node scripts/check-removed-features.mjs",
     "check:states": "node scripts/check-states.mjs",
+    "check:notify-states": "node scripts/check-notify-states.mjs",
     "check:codex-hooks": "node scripts/check-codex-hooks.mjs",
+    "check:node": "node scripts/check-node-version.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

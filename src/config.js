@@ -39,6 +39,9 @@ export const SOURCE_GLYPH = {
 /** Statuses that keep the HUD chip visible (glow via chip only). Subset of STATE_ORDER. */
 export const CHIP_STATES = new Set(["working", "waiting", "blocked", "failed"]);
 
+/** Statuses eligible for tray chime + OS notify (`notify_on` prefs). Rust NOTIFY_STATES must match. */
+export const NOTIFY_STATES = ["done", "waiting"];
+
 /**
  * Orbit status → candidate Avatar Lab states (first is the default for each status).
  * Idle / long-working lists include unused catalogue poses for in-status variety;
