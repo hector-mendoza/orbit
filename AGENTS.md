@@ -59,4 +59,3 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | Status names agree: `STATE_ORDER` in `src/config.js`, `VALID_STATES` in `scripts/orbit_status_writer.py`, and the maps in `config.js`. `CHIP_STATES` stays a subset. `src/orb.js` must not re-list them. | `npm run check:states` |
 | Codex `SessionEnd` and `Interrupt` hooks stay within the 3s timeout cap. A longer value makes Codex warn on every session start. | `npm run check:codex-hooks` |
 | Claude / Cursor / Codex hook installers map events only to names in `STATE_ORDER`. | `npm run check:hook-states` |
-| `PALETTE_ROLES` in `src/palette.js` matches `COLOR_ROLES` in `src-tauri/src/lib.rs`. | `npm run check:palette-roles` |
