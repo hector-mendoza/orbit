@@ -48,6 +48,9 @@ jobs:
       - name: Status state lists agree
         run: npm run check:states
 
+      - name: Notify/chime states share one catalogue
+        run: npm run check:notify-states
+
       - name: Codex SessionEnd/Interrupt timeouts stay within 3s
         run: npm run check:codex-hooks
 

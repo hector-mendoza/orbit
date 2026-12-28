@@ -57,4 +57,5 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
 | No token accumulation (`usage.json`, `tokens_total`, `accumulate_tokens`) and no hide-project toggle (`hide_project`, `hide-project`, `hideProject`). | `npm run check:removed` |
 | Status names agree: `STATE_ORDER` in `src/config.js`, `VALID_STATES` in `scripts/orbit_status_writer.py`, and the maps in `config.js`. `CHIP_STATES` stays a subset. `src/orb.js` must not re-list them. | `npm run check:states` |
+| Chime + OS notify eligibility (`done` / `waiting`) lives in `NOTIFY_STATES` in `src/config.js`, matches `NOTIFY_STATES` in `src-tauri/src/lib.rs`, and `src/alerts.js` must not define its own copy. | `npm run check:notify-states` |
 | Codex `SessionEnd` and `Interrupt` hooks stay within the 3s timeout cap. A longer value makes Codex warn on every session start. | `npm run check:codex-hooks` |
