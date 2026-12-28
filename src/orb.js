@@ -15,6 +15,7 @@ import {
   AVATAR_SETTLE_AFTER_MS,
   AVATAR_VARIETY_MS,
   AGENT_SOURCES,
+  SOURCE_GLYPH,
   CHIP_STATES,
   DEFAULT_SKIN,
   GRID_H,
@@ -437,10 +438,7 @@ const SOURCE_FLASH_MS = 1500;
 const AGENT_SOURCE_SET = new Set(AGENT_SOURCES);
 
 function sourceGlyph(id) {
-  if (id === "claude-code") return "C";
-  if (id === "cursor") return "⌘";
-  if (id === "codex") return "X";
-  return "";
+  return SOURCE_GLYPH[id] ?? "";
 }
 
 /**

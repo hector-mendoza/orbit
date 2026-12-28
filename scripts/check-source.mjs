@@ -59,6 +59,19 @@ function quoted(block) {
   return [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 }
 
+function sameMembers(label, got, expected) {
+  const want = new Set(expected);
+  const have = new Set(got);
+  const missing = [...want].filter((s) => !have.has(s));
+  const extra = [...have].filter((s) => !want.has(s));
+  if (missing.length || extra.length) {
+    const parts = [];
+    if (missing.length) parts.push(`missing ${missing.map((s) => JSON.stringify(s)).join(", ")}`);
+    if (extra.length) parts.push(`has extra ${extra.map((s) => JSON.stringify(s)).join(", ")}`);
+    errors.push(`${label} ${parts.join(" and ")}. AGENT_SOURCES in src/config.js is the catalogue.`);
+  }
+}
+
 const config = read("src/config.js");
 const sourcesMatch = config.match(/export const AGENT_SOURCES = \[([\s\S]*?)\];/);
 const sources = sourcesMatch ? quoted(sourcesMatch[1]) : null;
@@ -77,7 +90,24 @@ if (!sources || sources.length === 0) {
     );
   }
 
+  const glyphMatch = config.match(/export const SOURCE_GLYPH = \{([\s\S]*?)\n\};/);
+  const glyphs = glyphMatch
+    ? [...glyphMatch[1].matchAll(/^\s*(?:"([^"]+)"|([A-Za-z_][\w-]*))\s*:/gm)].map((m) => m[1] || m[2])
+    : null;
+  if (!glyphs || glyphs.length === 0) {
+    errors.push(
+      "src/config.js has no SOURCE_GLYPH map. Each AGENT_SOURCES id needs a one-glyph HUD label.",
+    );
+  } else {
+    sameMembers("src/config.js SOURCE_GLYPH keys", glyphs, sources);
+  }
+
   const orb = read("src/orb.js");
+  if (/function\s+sourceGlyph\s*\(/.test(orb) && /if\s*\(\s*id\s*===/.test(orb.split("function sourceGlyph")[1]?.slice(0, 400) ?? "")) {
+    errors.push(
+      "src/orb.js sourceGlyph re-lists agent ids. Read SOURCE_GLYPH from src/config.js so a new AGENT_SOURCES entry gets a glyph.",
+    );
+  }
   const arrays = /\[([^\[\]]*)\]/g;
   let found;
   while ((found = arrays.exec(orb))) {
