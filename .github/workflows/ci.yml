@@ -63,6 +63,9 @@ jobs:
       - name: CI uses npm run check:js (not an inline loop)
         run: npm run check:ci-parity
 
+      - name: Palette recolor roles match Rust COLOR_ROLES
+        run: npm run check:palette-roles
+
       - name: Hook installers only stamp STATE_ORDER values
         run: npm run check:hook-states
 

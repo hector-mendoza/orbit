@@ -63,3 +63,4 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | CI and release `setup-node` read `.nvmrc` via `node-version-file`, not literal `node-version` strings. | `npm run check:node` |
 | `check:js` parse-checks every `src/*.js` and `scripts/*.mjs` and loads the `config` / `skins` / `confetti` module graph. CI must call `npm run check:js`, not a forked shell loop. | `npm run check:js`, `npm run check:ci-parity` |
 | Claude / Cursor / Codex hook installers map events only to names in `STATE_ORDER`. | `npm run check:hook-states` |
+| `PALETTE_ROLES` in `src/palette.js` matches `COLOR_ROLES` in `src-tauri/src/lib.rs`. | `npm run check:palette-roles` |
