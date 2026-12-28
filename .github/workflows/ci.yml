@@ -51,6 +51,9 @@ jobs:
       - name: Codex SessionEnd/Interrupt timeouts stay within 3s
         run: npm run check:codex-hooks
 
+      - name: Palette recolor roles match Rust COLOR_ROLES
+        run: npm run check:palette-roles
+
       - name: Parse-check every script
         run: |
           for f in src/*.js scripts/*.mjs; do
