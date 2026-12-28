@@ -25,6 +25,18 @@ const DOCK = {
   studioH: 408,
 };
 
+/** Named snap targets (config `dock_edge` also allows "none" — validated in Rust). */
+const DOCK_SNAP_EDGES = [
+  "left",
+  "right",
+  "top",
+  "bottom",
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+];
+
 /** @typedef {"none"|"left"|"right"|"top"|"bottom"|"top-left"|"top-right"|"bottom-left"|"bottom-right"} DockEdge */
 
 let dockEdge = /** @type {DockEdge} */ ("none");
@@ -374,16 +386,7 @@ async function pinToEdge(edge, { fromTray = false } = {}) {
 }
 
 function isEdge(edge) {
-  return (
-    edge === "left" ||
-    edge === "right" ||
-    edge === "top" ||
-    edge === "bottom" ||
-    edge === "top-left" ||
-    edge === "top-right" ||
-    edge === "bottom-left" ||
-    edge === "bottom-right"
-  );
+  return DOCK_SNAP_EDGES.includes(edge);
 }
 
 /**
