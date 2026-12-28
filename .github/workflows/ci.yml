@@ -66,6 +66,9 @@ jobs:
       - name: Palette recolor roles match Rust COLOR_ROLES
         run: npm run check:palette-roles
 
+      - name: Hook installers only stamp STATE_ORDER values
+        run: npm run check:hook-states
+
       - name: Parse-check every script
         run: npm run check:js
       - name: Validate avatar characters

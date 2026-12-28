@@ -28,6 +28,7 @@
     "check:states": "node scripts/check-states.mjs",
     "check:notify-states": "node scripts/check-notify-states.mjs",
     "check:codex-hooks": "node scripts/check-codex-hooks.mjs",
+    "check:hook-states": "node scripts/check-hook-states.mjs",
     "check:palette-roles": "node scripts/check-palette-roles.mjs",
     "check:dock-edges": "node scripts/check-dock-edges.mjs",
     "check:node": "node scripts/check-node-version.mjs",
