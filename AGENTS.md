@@ -61,3 +61,4 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | Chime + OS notify eligibility (`done` / `waiting`) lives in `NOTIFY_STATES` in `src/config.js`, matches `NOTIFY_STATES` in `src-tauri/src/lib.rs`, and `src/alerts.js` must not define its own copy. | `npm run check:notify-states` |
 | Codex `SessionEnd` and `Interrupt` hooks stay within the 3s timeout cap. A longer value makes Codex warn on every session start. | `npm run check:codex-hooks` |
 | CI and release `setup-node` read `.nvmrc` via `node-version-file`, not literal `node-version` strings. | `npm run check:node` |
+| `check:js` parse-checks every `src/*.js` and `scripts/*.mjs` and loads the `config` / `skins` / `confetti` module graph. CI must call `npm run check:js`, not a forked shell loop. | `npm run check:js`, `npm run check:ci-parity` |

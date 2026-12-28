@@ -60,13 +60,11 @@ jobs:
       - name: Node version has one home (.nvmrc)
         run: npm run check:node
 
+      - name: CI uses npm run check:js (not an inline loop)
+        run: npm run check:ci-parity
+
       - name: Parse-check every script
-        run: |
-          for f in src/*.js scripts/*.mjs; do
-            echo "checking $f"
-            node --check "$f"
-          done
-          node --input-type=module -e "await import('./src/config.js'); await import('./src/skins.js'); await import('./src/confetti.js'); console.log('module graph ok')"
+        run: npm run check:js
       - name: Validate avatar characters
         run: |
           npm install --ignore-scripts
