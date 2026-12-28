@@ -53,6 +53,7 @@ States: `working` | `waiting` | `blocked` | `failed` | `done` | `idle`. Map to A
 | Release version matches across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. | `npm run check:versions` |
 | `tauri`, `tauri-build`, and `tauri-plugin-autostart` are tilde-pinned to the locked minor. A bare `"2"` lets Dependabot describe a patch while the lock jumps minors. | `npm run check:tauri-pin` |
 | Normal window size matches between `DOCK.normalW`/`normalH` in `src/dock.js` and the orb window in `src-tauri/tauri.conf.json`. Copied sizes in agent docs fail the check. | `npm run check:geometry` |
+| `DOCK_SNAP_EDGES` in `src/dock.js` matches `is_valid_dock_edge` in Rust (except `"none"`). | `npm run check:dock-edges` |
 | Source ids are canonicalized only by `normalize_source_id` in `src-tauri/src/lib.rs` and ride on `status.source`. Known agent ids live in `AGENT_SOURCES` in `src/config.js`. No top-level payload copy, no second alias in the UI, and `src/orb.js` must not re-list the catalogue. | `npm run check:source` |
 | No persistent `<canvas>`, no CSS `filter`, confetti stays under the avatar, CSP `script-src` includes `'unsafe-eval'`, window clear color is transparent. | `npm run check:webview` |
 | No token accumulation (`usage.json`, `tokens_total`, `accumulate_tokens`) and no hide-project toggle (`hide_project`, `hide-project`, `hideProject`). | `npm run check:removed` |
