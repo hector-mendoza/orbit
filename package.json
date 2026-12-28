@@ -26,6 +26,9 @@
     "check:removed": "node scripts/check-removed-features.mjs",
     "check:states": "node scripts/check-states.mjs",
     "check:codex-hooks": "node scripts/check-codex-hooks.mjs",
+    "check:hook-states": "node scripts/check-hook-states.mjs",
+    "check:palette-roles": "node scripts/check-palette-roles.mjs",
+    "check:dock-edges": "node scripts/check-dock-edges.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
