@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
       # Parse-check every frontend script. Visual behaviour is verified by hand —
       # see the checklist in the PR template.
       - name: Skin catalogue matches skins.js
@@ -48,8 +48,14 @@ jobs:
       - name: Status state lists agree
         run: npm run check:states
 
+      - name: Notify/chime states share one catalogue
+        run: npm run check:notify-states
+
       - name: Codex SessionEnd/Interrupt timeouts stay within 3s
         run: npm run check:codex-hooks
+
+      - name: Node version has one home (.nvmrc)
+        run: npm run check:node
 
       - name: CI uses npm run check:js (not an inline loop)
         run: npm run check:ci-parity

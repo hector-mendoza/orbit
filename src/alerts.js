@@ -1,6 +1,8 @@
 /** Optional done/waiting chime (Web Audio) and OS notify invoke. Off by default. */
 
-const CHIME_STATES = new Set(["done", "waiting"]);
+import { NOTIFY_STATES } from "./config.js";
+
+const notifyStates = new Set(NOTIFY_STATES);
 
 /** @type {{ sounds: boolean, notifyOn: Set<string>, primed: boolean }} */
 const prefs = {
@@ -76,7 +78,7 @@ export function setNotifyOn(states) {
   prefs.notifyOn = new Set(
     (Array.isArray(states) ? states : [])
       .map((s) => String(s))
-      .filter((s) => CHIME_STATES.has(s)),
+      .filter((s) => notifyStates.has(s)),
   );
 }
 
@@ -100,7 +102,7 @@ export function alertsPrimed() {
 export function onStateTransition(prev, next, api) {
   if (!prefs.primed) return;
   if (prev === next) return;
-  if (!CHIME_STATES.has(next)) return;
+  if (!notifyStates.has(next)) return;
 
   if (prefs.sounds) playChime();
 
